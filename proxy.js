@@ -1,36 +1,55 @@
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
-
-const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export async function proxy(request) {
-  const token = request.cookies.get("auth_token")?.value;
   const { pathname } = request.nextUrl;
 
-  // Already on login page — no need to check
+  const user = await getAuthenticatedUser(request);
+
   if (pathname === "/admin") {
-    if (token) {
-      try {
-        await jwtVerify(token, secret);
-        return NextResponse.redirect(new URL("/admin/dashboard", request.url));
-      } catch {}
+    if (user) {
+      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
     }
+
     return NextResponse.next();
   }
 
-  // Protected admin routes
-  if (!token) {
+  if (pathname.startsWith("/api/admin")) {
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized",
+        },
+        {
+          status: 401,
+        },
+      );
+    }
+
+    const requestHeaders = new Headers(request.headers);
+
+    requestHeaders.set("x-user-id", user.userId);
+    requestHeaders.set("x-user-role", user.role);
+
+    return NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
+  }
+
+  // ==========================================
+  // ADMIN PAGES
+  // ==========================================
+
+  if (!user) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 
-  try {
-    await jwtVerify(token, secret);
-    return NextResponse.next();
-  } catch {
-    return NextResponse.redirect(new URL("/admin", request.url));
-  }
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
 };
