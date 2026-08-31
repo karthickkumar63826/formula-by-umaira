@@ -1,86 +1,40 @@
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import bcrypt from "bcrypt";
-import { SignJWT } from "jose";
 import { NextResponse } from "next/server";
-
-const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+import { loginUser } from "@/services/auth.service";
 
 export async function POST(request) {
   try {
-    const { email, password } = await request.json();
+    const body = await request.json();
 
-    // Validation
-    if (!email || !password) {
+    const result = await loginUser(body);
+
+    if (!result.success) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email and password are required",
+          message: result.message,
         },
-        { status: 400 }
-      );
-    }
-
-    // Find user
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-
-    // User not found
-    if (!user) {
-      return NextResponse.json(
         {
-          success: false,
-          message: "Email Not Found",
+          status: result.status,
         },
-        { status: 401 }
       );
     }
 
-    // Check password
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      user.password
+    const response = NextResponse.json(
+      {
+        success: true,
+        message: result.message,
+        data: result.user,
+      },
+      {
+        status: result.status,
+      },
     );
 
-    if (!isPasswordValid) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "InCorrect Password",
-        },
-        { status: 401 }
-      );
-    }
-
-    // Create JWT
-    const token = await new SignJWT({
-      userId: user.id,
-      role: user.role,
-      email: user.email,
-    })
-      .setProtectedHeader({ alg: "HS256" })
-      .setIssuedAt()
-      .setExpirationTime("7d")
-      .sign(secret);
-
-    // Create response
-    const response = NextResponse.json({
-      success: true,
-      message: "Login successful",
-      data: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-
-    // Set HTTP-only cookie
-    response.cookies.set("auth_token", token, {
+    response.cookies.set("auth_token", result.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7,
       path: "/",
     });
 
@@ -91,9 +45,11 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: false,
-        message: "Failed to Login",
+        message: error.message || "Failed to login",
       },
-      { status: 500 }
+      {
+        status: 500,
+      },
     );
   }
 }
