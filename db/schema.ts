@@ -70,9 +70,9 @@ export const webinars = mysqlTable(
 
     timezone: varchar({ length: 50 }).default("Asia/Kolkata").notNull(),
 
-    streamingPlatform: varchar("streaming_platform", { length: 50 }),
-
-    meetingUrl: varchar("meeting_url", { length: 1000 }),
+    whatsappCommunityLink: varchar("whatsapp_community_link", {
+      length: 1000,
+    }),
 
     content: json().notNull(),
 
