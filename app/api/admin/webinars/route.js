@@ -4,18 +4,44 @@ import {
 } from "@/services/webinar.service";
 import { NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(request) {
   try {
-    const webinars = await getAllWebinars();
+    const { searchParams } = new URL(request.url);
+
+    const page = searchParams.get("page");
+    const limit = searchParams.get("limit");
+
+    const status = searchParams.get("status");
+    const search = searchParams.get("search");
+
+    const result = await getAllWebinars({
+      page,
+      limit,
+      status,
+      search,
+    });
 
     return NextResponse.json(
-      { success: true, data: webinars },
-      { status: 200 },
+      {
+        success: true,
+        data: result.data,
+        pagination: result.pagination,
+      },
+      {
+        status: 200,
+      },
     );
   } catch (error) {
+    console.error("Get Webinars Error:", error);
+
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to fetch webinars" },
-      { status: 500 },
+      {
+        success: false,
+        message: error.message || "Failed to fetch webinars",
+      },
+      {
+        status: 500,
+      },
     );
   }
 }

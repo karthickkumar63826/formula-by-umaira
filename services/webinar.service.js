@@ -125,8 +125,8 @@ export async function createWebinarService(data, createdBy) {
   return await createWebinar(webinarData);
 }
 
-export async function getAllWebinars() {
-  return await findAllWebinars();
+export async function getAllWebinars(filters = {}) {
+  return await findAllWebinars(filters);
 }
 
 export async function getWebinarById(id) {
@@ -222,6 +222,14 @@ export async function updateWebinarService(id, data) {
     }
 
     updateData.seoKeywords = data.seoKeywords;
+  }
+
+  if (data.status !== undefined) {
+    if (data.status && !WEBINAR_STATUSES.includes(data.status)) {
+      throw new Error("Invalid webinar status");
+    }
+
+    updateData.status = data.status;
   }
 
   if (data.image !== undefined) {
