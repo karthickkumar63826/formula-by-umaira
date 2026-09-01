@@ -384,8 +384,8 @@ export default function WebnerPage() {
                 <label htmlFor="webinar-image" className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-gray-500 hover:bg-gray-50 transition">
                   <Upload className="w-7 h-7 text-gray-400 mb-2" />
                   <p className="text-sm font-medium text-gray-600">{form.image ? form.image.name : "Click to upload image"}</p>
-                  <p className="text-xs text-gray-400 mt-1">PNG, JPG or WEBP</p>
-                  <input id="webinar-image" type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImageChange} className="hidden" required />
+                  <p className="text-xs text-gray-400 mt-1">Only WEBP images under 1mb are allowed</p>
+                  <input id="webinar-image" type="file" accept="image/webp" onChange={handleImageChange} className="hidden" required />
                 </label>
               </div>
 
