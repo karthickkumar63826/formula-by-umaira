@@ -12,11 +12,11 @@ import { WEBINAR_SECTIONS, WEBINAR_STATUSES } from "@/constants/webinar";
 import { removeMedia } from "@/services/media.service";
 
 export async function createWebinarService(data, createdBy) {
-  if (!data.title) {
+  if (!data.title?.trim()) {
     throw new Error("Webinar title is required");
   }
 
-  if (!data.slug) {
+  if (!data.slug?.trim()) {
     throw new Error("Webinar slug is required");
   }
 
@@ -24,11 +24,78 @@ export async function createWebinarService(data, createdBy) {
     throw new Error("Webinar start date is required");
   }
 
-  if (!data.durationMinutes) {
-    throw new Error("Webinar duration is required");
+  if (
+    !data.durationMinutes ||
+    !Number.isInteger(Number(data.durationMinutes)) ||
+    Number(data.durationMinutes) <= 0
+  ) {
+    throw new Error("Duration must be a positive number");
   }
 
-  const existingWebinar = await findWebinarBySlug(data.slug);
+  const startAt = new Date(data.startAt);
+
+  if (Number.isNaN(startAt.getTime())) {
+    throw new Error("Invalid webinar start date");
+  }
+
+  if (data.title.trim().length > 200) {
+    throw new Error("Title cannot exceed 200 characters");
+  }
+
+  const slug = data.slug.trim().toLowerCase();
+
+  if (slug.length > 200) {
+    throw new Error("Slug cannot exceed 200 characters");
+  }
+
+  const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+  if (!slugPattern.test(slug)) {
+    throw new Error(
+      "Slug can contain only lowercase letters, numbers, and hyphens",
+    );
+  }
+
+  if (data.seoTitle && data.seoTitle.length > 255) {
+    throw new Error("SEO title cannot exceed 255 characters");
+  }
+
+  if (data.seoDescription && data.seoDescription.length > 500) {
+    throw new Error("SEO description cannot exceed 500 characters");
+  }
+
+  if (data.seoKeywords && !Array.isArray(data.seoKeywords)) {
+    throw new Error("SEO keywords must be an array");
+  }
+
+  if (
+    data.price !== undefined &&
+    (Number.isNaN(Number(data.price)) || Number(data.price) < 0)
+  ) {
+    throw new Error("Price must be a valid positive number");
+  }
+
+  if (data.currency && data.currency.length !== 3) {
+    throw new Error("Currency must be a 3-letter code");
+  }
+
+  if (
+    data.seatLimit !== undefined &&
+    data.seatLimit !== null &&
+    (!Number.isInteger(Number(data.seatLimit)) || Number(data.seatLimit) <= 0)
+  ) {
+    throw new Error("Seat limit must be a positive integer");
+  }
+
+  if (data.status && !WEBINAR_STATUSES.includes(data.status)) {
+    throw new Error("Invalid webinar status");
+  }
+
+  if (data.whatsappCommunityLink && data.whatsappCommunityLink.length > 1000) {
+    throw new Error("WhatsApp community link cannot exceed 1000 characters");
+  }
+
+  const existingWebinar = await findWebinarBySlug(slug);
 
   if (existingWebinar) {
     throw new Error("Webinar slug already exists");
@@ -36,6 +103,22 @@ export async function createWebinarService(data, createdBy) {
 
   const webinarData = {
     ...data,
+
+    title: data.title.trim(),
+
+    slug,
+
+    startAt,
+
+    durationMinutes: Number(data.durationMinutes),
+
+    price: data.price !== undefined ? String(data.price) : "0.00",
+
+    seatLimit:
+      data.seatLimit !== undefined && data.seatLimit !== null
+        ? Number(data.seatLimit)
+        : null,
+
     createdBy,
   };
 
@@ -73,15 +156,155 @@ export async function updateWebinarService(id, data) {
     throw new Error("Webinar not found");
   }
 
-  if (data.slug && data.slug !== existingWebinar.slug) {
-    const slugExists = await findWebinarBySlug(data.slug);
+  const updateData = {};
 
-    if (slugExists) {
-      throw new Error("Webinar slug already exists");
+  if (data.title !== undefined) {
+    if (!data.title?.trim()) {
+      throw new Error("Webinar title cannot be empty");
     }
+
+    if (data.title.trim().length > 200) {
+      throw new Error("Title cannot exceed 200 characters");
+    }
+
+    updateData.title = data.title.trim();
   }
 
-  return await updateWebinar(id, data);
+  if (data.slug !== undefined) {
+    const slug = data.slug.trim().toLowerCase();
+
+    if (!slug) {
+      throw new Error("Webinar slug cannot be empty");
+    }
+
+    if (slug.length > 200) {
+      throw new Error("Slug cannot exceed 200 characters");
+    }
+
+    const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+    if (!slugPattern.test(slug)) {
+      throw new Error(
+        "Slug can contain only lowercase letters, numbers, and hyphens",
+      );
+    }
+
+    if (slug !== existingWebinar.slug) {
+      const slugExists = await findWebinarBySlug(slug);
+
+      if (slugExists) {
+        throw new Error("Webinar slug already exists");
+      }
+    }
+
+    updateData.slug = slug;
+  }
+
+  if (data.seoTitle !== undefined) {
+    if (data.seoTitle && data.seoTitle.length > 255) {
+      throw new Error("SEO title cannot exceed 255 characters");
+    }
+
+    updateData.seoTitle = data.seoTitle;
+  }
+
+  if (data.seoDescription !== undefined) {
+    if (data.seoDescription && data.seoDescription.length > 500) {
+      throw new Error("SEO description cannot exceed 500 characters");
+    }
+
+    updateData.seoDescription = data.seoDescription;
+  }
+
+  if (data.seoKeywords !== undefined) {
+    if (data.seoKeywords !== null && !Array.isArray(data.seoKeywords)) {
+      throw new Error("SEO keywords must be an array");
+    }
+
+    updateData.seoKeywords = data.seoKeywords;
+  }
+
+  if (data.image !== undefined) {
+    updateData.image = data.image;
+  }
+
+  if (data.price !== undefined) {
+    if (Number.isNaN(Number(data.price)) || Number(data.price) < 0) {
+      throw new Error("Price must be a valid non-negative number");
+    }
+
+    updateData.price = String(data.price);
+  }
+
+  if (data.currency !== undefined) {
+    if (typeof data.currency !== "string" || data.currency.length !== 3) {
+      throw new Error("Currency must be a 3-letter code");
+    }
+
+    updateData.currency = data.currency.toUpperCase();
+  }
+
+  if (data.seatLimit !== undefined) {
+    if (
+      data.seatLimit !== null &&
+      (!Number.isInteger(Number(data.seatLimit)) || Number(data.seatLimit) <= 0)
+    ) {
+      throw new Error("Seat limit must be a positive integer");
+    }
+
+    updateData.seatLimit =
+      data.seatLimit === null ? null : Number(data.seatLimit);
+  }
+
+  if (data.startAt !== undefined) {
+    const startAt = new Date(data.startAt);
+
+    if (Number.isNaN(startAt.getTime())) {
+      throw new Error("Invalid webinar start date");
+    }
+
+    updateData.startAt = startAt;
+  }
+
+  if (data.durationMinutes !== undefined) {
+    if (
+      !Number.isInteger(Number(data.durationMinutes)) ||
+      Number(data.durationMinutes) <= 0
+    ) {
+      throw new Error("Duration must be a positive integer");
+    }
+
+    updateData.durationMinutes = Number(data.durationMinutes);
+  }
+
+  if (data.timezone !== undefined) {
+    if (typeof data.timezone !== "string" || !data.timezone.trim()) {
+      throw new Error("Invalid timezone");
+    }
+
+    if (data.timezone.length > 50) {
+      throw new Error("Timezone cannot exceed 50 characters");
+    }
+
+    updateData.timezone = data.timezone;
+  }
+
+  if (data.whatsappCommunityLink !== undefined) {
+    if (
+      data.whatsappCommunityLink &&
+      data.whatsappCommunityLink.length > 1000
+    ) {
+      throw new Error("WhatsApp community link cannot exceed 1000 characters");
+    }
+
+    updateData.whatsappCommunityLink = data.whatsappCommunityLink;
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    throw new Error("No valid fields provided for update");
+  }
+
+  return await updateWebinar(id, updateData);
 }
 
 export async function removeWebinar(id) {

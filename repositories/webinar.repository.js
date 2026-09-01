@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { webinars } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export async function createWebinar(data) {
   const id = crypto.randomUUID();

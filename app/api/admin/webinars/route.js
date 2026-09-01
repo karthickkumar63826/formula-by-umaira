@@ -1,4 +1,7 @@
-import { getAllWebinars } from "@/services/webinar.service";
+import {
+  getAllWebinars,
+  createWebinarService,
+} from "@/services/webinar.service";
 import { NextResponse } from "next/server";
 
 export async function GET() {
@@ -36,6 +39,7 @@ export async function POST(request) {
       },
     );
   } catch (error) {
+    console.error(error);
     return NextResponse.json(
       {
         success: false,
