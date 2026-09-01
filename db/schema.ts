@@ -90,3 +90,49 @@ export const webinars = mysqlTable(
     index("webinars_created_by_idx").on(table.createdBy),
   ],
 );
+
+export const registrations = mysqlTable(
+  "registrations",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    webinarId: char("webinar_id", {
+      length: 36,
+    })
+      .notNull()
+      .references(() => webinars.id, {
+        onDelete: "cascade",
+      }),
+
+    fullName: varchar("full_name", {
+      length: 150,
+    }).notNull(),
+
+    whatsappNumber: varchar("whatsapp_number", {
+      length: 20,
+    }).notNull(),
+
+    experienceLevel: varchar("experience_level", {
+      length: 100,
+    }),
+
+    goals: json("goals"),
+
+    status: mysqlEnum("status", ["PENDING", "CONFIRMED", "CANCELLED"])
+      .default("PENDING")
+      .notNull(),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("registrations_webinar_id_idx").on(table.webinarId),
+
+    index("registrations_whatsapp_number_idx").on(table.whatsappNumber),
+
+    index("registrations_status_idx").on(table.status),
+  ],
+);
