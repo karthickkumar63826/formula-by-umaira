@@ -13,7 +13,7 @@ export async function loginUser({ email, password }) {
     return {
       success: false,
       status: 401,
-      message: "Invalid email or password",
+      message: "Invalid email",
     };
   }
 
@@ -23,7 +23,7 @@ export async function loginUser({ email, password }) {
     return {
       success: false,
       status: 401,
-      message: "Invalid email or password",
+      message: "Invalid password",
     };
   }
 
