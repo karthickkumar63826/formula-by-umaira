@@ -74,7 +74,7 @@ export const webinars = mysqlTable(
       length: 1000,
     }),
 
-    content: json().notNull(),
+    content: json().notNull().default({}),
 
     createdBy: char("created_by", { length: 36 })
       .notNull()
