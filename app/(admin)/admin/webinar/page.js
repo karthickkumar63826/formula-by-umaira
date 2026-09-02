@@ -197,7 +197,8 @@ export default function WebinarPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+      <div className="h-full overflow-y-auto">
+      <div className="bg-gray-50 p-4 sm:p-6 lg:p-8 pb-28">
 
         {/* PAGE HEADER */}
         <div className="mb-8">
@@ -234,6 +235,7 @@ export default function WebinarPage() {
             ))
           ) : error ? (
             <div className="col-span-full min-h-[500px] flex flex-col items-center justify-center text-center">
+              <img src="/siteimages/error.png"></img>
               <h3 className="text-lg font-semibold text-gray-900">Something went wrong</h3>
               <p className="mt-1 text-sm text-gray-500">We couldn't load the webinars. Please try again.</p>
               <button onClick={fetchWebinars} className="mt-5 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-gray-800 transition">
@@ -242,6 +244,7 @@ export default function WebinarPage() {
             </div>
           ) : webinars.length === 0 ? (
             <div className="col-span-full min-h-[500px] flex flex-col items-center justify-center text-center">
+              <img className="w-75 h-75 opacity-70" src="/siteimages/nowebinar.png"></img>
               <h3 className="text-lg font-semibold text-gray-900">No Webinars Found</h3>
               <p className="mt-1 text-sm text-gray-500">You haven't created any webinars yet.</p>
               <button onClick={() => setShowModal(true)} className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-gray-800 transition">
@@ -332,6 +335,7 @@ export default function WebinarPage() {
             })
           )}
         </div>
+      </div>
       </div>
 
       {/* ADD WEBINAR MODAL */}

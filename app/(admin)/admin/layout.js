@@ -37,8 +37,8 @@ export default function AdminLayout({ children }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
-      <main className="flex-1 pb-24">{children}</main>
+    <div className="h-screen overflow-hidden flex flex-col bg-gray-50">
+      <main className="flex-1 overflow-hidden">{children}</main>
 
       <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-2xl shadow-lg flex items-center justify-around h-16 z-50 px-8 w-120">
         {menus.map((menu) => {
