@@ -1,28 +1,42 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SectionWrapper from "./SectionWrapper";
 import { Field } from "./HeroSection";
 import { ArrayField } from "./WhySection";
 
-const DEFAULT = { headline: "", fits: [""], notFits: [""] };
+const EMPTY_GROUP = { headline: "", items: [""] };
+const DEFAULT = { for: { ...EMPTY_GROUP }, notFor: { ...EMPTY_GROUP } };
+
+function init(d) {
+  return {
+    for: { ...EMPTY_GROUP, ...d?.for, items: d?.for?.items?.length ? d.for.items : [""] },
+    notFor: { ...EMPTY_GROUP, ...d?.notFor, items: d?.notFor?.items?.length ? d.notFor.items : [""] },
+  };
+}
 
 export default function AudienceFitSection({ data, onSave, saving }) {
-  const [form, setForm] = useState({
-    ...DEFAULT,
-    ...data,
-    fits: data?.fits?.length ? data.fits : [""],
-    notFits: data?.notFits?.length ? data.notFits : [""],
-  });
+  const [form, setForm] = useState(init(data));
 
-  function setArr(key, i, v) { setForm((p) => { const arr = [...p[key]]; arr[i] = v; return { ...p, [key]: arr }; }); }
-  function addArr(key) { setForm((p) => ({ ...p, [key]: [...p[key], ""] })); }
-  function removeArr(key, i) { setForm((p) => ({ ...p, [key]: p[key].filter((_, idx) => idx !== i) })); }
+  useEffect(() => { setForm(init(data)); }, [JSON.stringify(data)]);
+
+  function setGroup(key, field, val) { setForm((p) => ({ ...p, [key]: { ...p[key], [field]: val } })); }
+  function setItem(key, i, v) { setForm((p) => { const items = [...p[key].items]; items[i] = v; return { ...p, [key]: { ...p[key], items } }; }); }
+  function addItem(key) { setForm((p) => ({ ...p, [key]: { ...p[key], items: [...p[key].items, ""] } })); }
+  function removeItem(key, i) { setForm((p) => ({ ...p, [key]: { ...p[key], items: p[key].items.filter((_, idx) => idx !== i) } })); }
 
   return (
     <SectionWrapper title="Audience Fit" onSave={() => onSave(form)} saving={saving}>
-      <Field label="Headline" value={form.headline} onChange={(v) => setForm((p) => ({ ...p, headline: v }))} />
-      <ArrayField label="This is for you if..." items={form.fits} onChange={(i, v) => setArr("fits", i, v)} onAdd={() => addArr("fits")} onRemove={(i) => removeArr("fits", i)} />
-      <ArrayField label="This is NOT for you if..." items={form.notFits} onChange={(i, v) => setArr("notFits", i, v)} onAdd={() => addArr("notFits")} onRemove={(i) => removeArr("notFits", i)} />
+      {[["for", "For"], ["notFor", "Not For"]].map(([key, label]) => (
+        <div key={key} className="border border-gray-200 rounded-xl p-4 space-y-3">
+          <p className="text-sm font-semibold text-gray-700">{label}</p>
+          <Field label="Headline" value={form[key].headline} onChange={(v) => setGroup(key, "headline", v)} />
+          <ArrayField label="Items" items={form[key].items}
+            onChange={(i, v) => setItem(key, i, v)}
+            onAdd={() => addItem(key)}
+            onRemove={(i) => removeItem(key, i)}
+          />
+        </div>
+      ))}
     </SectionWrapper>
   );
 }

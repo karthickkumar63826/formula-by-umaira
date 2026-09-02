@@ -1,20 +1,20 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import SectionWrapper from "./SectionWrapper";
 import { Field } from "./HeroSection";
 
-const DEFAULT = { headline: "", faqs: [{ question: "", answer: "" }] };
+const DEFAULT = { headline: "", items: [{ question: "", answer: "" }] };
 
 export default function FaqSection({ data, onSave, saving }) {
-  const [form, setForm] = useState({
-    ...DEFAULT,
-    ...data,
-    faqs: data?.faqs?.length ? data.faqs : [{ question: "", answer: "" }],
-  });
+  const [form, setForm] = useState({ ...DEFAULT, ...data, items: data?.items?.length ? data.items : [{ question: "", answer: "" }] });
 
-  function setFaq(i, field, val) {
-    setForm((p) => { const faqs = [...p.faqs]; faqs[i] = { ...faqs[i], [field]: val }; return { ...p, faqs }; });
+  useEffect(() => {
+    setForm({ ...DEFAULT, ...data, items: data?.items?.length ? data.items : [{ question: "", answer: "" }] });
+  }, [JSON.stringify(data)]);
+
+  function setItem(i, field, val) {
+    setForm((p) => { const items = [...p.items]; items[i] = { ...items[i], [field]: val }; return { ...p, items }; });
   }
 
   return (
@@ -23,20 +23,20 @@ export default function FaqSection({ data, onSave, saving }) {
 
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-gray-700">Questions</p>
-        <button type="button" onClick={() => setForm((p) => ({ ...p, faqs: [...p.faqs, { question: "", answer: "" }] }))} className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-black transition">
+        <button type="button" onClick={() => setForm((p) => ({ ...p, items: [...p.items, { question: "", answer: "" }] }))} className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-black transition">
           <Plus className="w-3.5 h-3.5" /> Add FAQ
         </button>
       </div>
 
-      {form.faqs.map((faq, i) => (
+      {form.items.map((item, i) => (
         <div key={i} className="border border-gray-200 rounded-xl p-4 space-y-3 relative">
-          {form.faqs.length > 1 && (
-            <button type="button" onClick={() => setForm((p) => ({ ...p, faqs: p.faqs.filter((_, idx) => idx !== i) }))} className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 transition">
+          {form.items.length > 1 && (
+            <button type="button" onClick={() => setForm((p) => ({ ...p, items: p.items.filter((_, idx) => idx !== i) }))} className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 transition">
               <Trash2 className="w-4 h-4" />
             </button>
           )}
-          <Field label="Question" value={faq.question} onChange={(v) => setFaq(i, "question", v)} />
-          <Field label="Answer" textarea value={faq.answer} onChange={(v) => setFaq(i, "answer", v)} />
+          <Field label="Question" value={item.question} onChange={(v) => setItem(i, "question", v)} />
+          <Field label="Answer" textarea value={item.answer} onChange={(v) => setItem(i, "answer", v)} />
         </div>
       ))}
     </SectionWrapper>

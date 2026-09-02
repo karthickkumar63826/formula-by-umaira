@@ -27,8 +27,8 @@ const SECTIONS = [
   { key: "curriculum", label: "Curriculum" },
   { key: "audienceFit", label: "Audience Fit" },
   { key: "founder", label: "Founder" },
-  { key: "scarcity", label: "Scarcity" },
-  { key: "postRegistration", label: "Post Registration" },
+  // { key: "scarcity", label: "Scarcity" },
+  // { key: "postRegistration", label: "Post Registration" },
   { key: "footerCta", label: "Footer CTA" },
   { key: "faq", label: "FAQ" },
 ];
@@ -42,8 +42,8 @@ const SECTION_COMPONENTS = {
   curriculum: CurriculumSection,
   audienceFit: AudienceFitSection,
   founder: FounderSection,
-  scarcity: ScarcitySection,
-  postRegistration: PostRegistrationSection,
+  // scarcity: ScarcitySection,
+  // postRegistration: PostRegistrationSection,
   footerCta: FooterCtaSection,
   faq: FaqSection,
 };
@@ -56,6 +56,7 @@ export default function WebinarDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState("hero");
   const [saving, setSaving] = useState(false);
+  const [sectionContent, setSectionContent] = useState({});
 
   useEffect(() => {
     fetchWebinar();
@@ -73,6 +74,7 @@ export default function WebinarDetailPage() {
         try { webinarData.content = JSON.parse(webinarData.content); } catch { webinarData.content = {}; }
       }
       setWebinar(webinarData);
+      setSectionContent(webinarData.content || {});
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -92,9 +94,9 @@ export default function WebinarDetailPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to save section");
 
-      // Update local content from the returned webinar
-      const updatedContent = data.data?.content;
-      setWebinar((prev) => ({ ...prev, content: updatedContent ?? prev.content }));
+      const updatedContent = data.data?.content ?? {};
+      setSectionContent((prev) => ({ ...prev, [sectionKey]: updatedContent[sectionKey] ?? sectionData }));
+      setWebinar((prev) => ({ ...prev, content: updatedContent }));
       toast.success(`${sectionKey} section saved!`);
     } catch (err) {
       toast.error(err.message);
@@ -103,7 +105,7 @@ export default function WebinarDetailPage() {
     }
   }
 
-  const content = webinar?.content || {};
+  const content = sectionContent;
   const ActiveComponent = SECTION_COMPONENTS[activeSection];
 
   if (loading) {
@@ -167,7 +169,7 @@ export default function WebinarDetailPage() {
             {ActiveComponent && (
               <ActiveComponent
                 key={activeSection}
-                data={content[activeSection] || {}}
+                data={sectionContent[activeSection] || {}}
                 onSave={(data) => handleSaveSection(activeSection, data)}
                 saving={saving}
               />

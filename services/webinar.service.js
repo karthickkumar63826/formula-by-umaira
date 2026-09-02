@@ -345,7 +345,15 @@ export async function updateWebinarSection(webinarId, section, sectionData) {
     throw new Error("Webinar not found");
   }
 
-  const currentContent = webinar.content || {};
+  let currentContent = webinar.content || {};
+
+  if (typeof currentContent === "string") {
+    try {
+      currentContent = JSON.parse(currentContent);
+    } catch {
+      currentContent = {};
+    }
+  }
 
   const updatedContent = {
     ...currentContent,

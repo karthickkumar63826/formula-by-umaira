@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SectionWrapper from "./SectionWrapper";
 import { Field } from "./HeroSection";
 import { ArrayField } from "./WhySection";
@@ -7,11 +7,11 @@ import { ArrayField } from "./WhySection";
 const DEFAULT = { headline: "", seatText: "", deadline: "", urgencyPoints: [""] };
 
 export default function ScarcitySection({ data, onSave, saving }) {
-  const [form, setForm] = useState({
-    ...DEFAULT,
-    ...data,
-    urgencyPoints: data?.urgencyPoints?.length ? data.urgencyPoints : [""],
-  });
+  const [form, setForm] = useState({ ...DEFAULT, ...data, urgencyPoints: data?.urgencyPoints?.length ? data.urgencyPoints : [""] });
+
+  useEffect(() => {
+    setForm({ ...DEFAULT, ...data, urgencyPoints: data?.urgencyPoints?.length ? data.urgencyPoints : [""] });
+  }, [JSON.stringify(data)]);
 
   function setArr(key, i, v) { setForm((p) => { const arr = [...p[key]]; arr[i] = v; return { ...p, [key]: arr }; }); }
 

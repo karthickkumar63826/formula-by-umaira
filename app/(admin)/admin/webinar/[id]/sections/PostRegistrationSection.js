@@ -1,22 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import SectionWrapper from "./SectionWrapper";
 import { Field } from "./HeroSection";
 
-const DEFAULT = {
-  headline: "",
-  steps: [{ title: "", description: "" }],
-  bonuses: [{ title: "", description: "" }],
-};
+const DEFAULT = { headline: "", steps: [{ title: "", description: "" }], bonuses: [{ title: "", description: "" }] };
 
 export default function PostRegistrationSection({ data, onSave, saving }) {
-  const [form, setForm] = useState({
-    ...DEFAULT,
-    ...data,
-    steps: data?.steps?.length ? data.steps : [{ title: "", description: "" }],
-    bonuses: data?.bonuses?.length ? data.bonuses : [{ title: "", description: "" }],
-  });
+  const [form, setForm] = useState({ ...DEFAULT, ...data, steps: data?.steps?.length ? data.steps : [{ title: "", description: "" }], bonuses: data?.bonuses?.length ? data.bonuses : [{ title: "", description: "" }] });
+
+  useEffect(() => {
+    setForm({ ...DEFAULT, ...data, steps: data?.steps?.length ? data.steps : [{ title: "", description: "" }], bonuses: data?.bonuses?.length ? data.bonuses : [{ title: "", description: "" }] });
+  }, [JSON.stringify(data)]);
 
   function setItem(key, i, field, val) {
     setForm((p) => { const arr = [...p[key]]; arr[i] = { ...arr[i], [field]: val }; return { ...p, [key]: arr }; });

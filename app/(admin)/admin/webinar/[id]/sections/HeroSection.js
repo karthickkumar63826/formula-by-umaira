@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Upload } from "lucide-react";
 import SectionWrapper from "./SectionWrapper";
 import { toast } from "react-toastify";
@@ -18,6 +18,12 @@ export default function HeroSection({ data, onSave, saving }) {
   const [imagePreview, setImagePreview] = useState(data?.image?.imageUrl || null);
   const [imageFile, setImageFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    setForm({ ...DEFAULT, ...data, image: { ...DEFAULT.image, ...data?.image }, cta: { ...DEFAULT.cta, ...data?.cta } });
+    setImagePreview(data?.image?.imageUrl || null);
+    setImageFile(null);
+  }, [JSON.stringify(data)]);
 
   function set(field, value) { setForm((p) => ({ ...p, [field]: value })); }
   function setCta(field, value) { setForm((p) => ({ ...p, cta: { ...p.cta, [field]: value } })); }

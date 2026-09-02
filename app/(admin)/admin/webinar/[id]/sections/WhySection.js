@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import SectionWrapper from "./SectionWrapper";
 import { Field } from "./HeroSection";
@@ -27,6 +27,20 @@ export default function WhySection({ data, onSave, saving }) {
       requirements: data?.problem?.requirements?.length ? data.problem.requirements : [""],
     },
   });
+
+  useEffect(() => {
+    setForm({
+      ...DEFAULT,
+      ...data,
+      intro: data?.intro?.length ? data.intro : [""],
+      problem: {
+        ...DEFAULT.problem,
+        ...data?.problem,
+        paragraphs: data?.problem?.paragraphs?.length ? data.problem.paragraphs : [""],
+        requirements: data?.problem?.requirements?.length ? data.problem.requirements : [""],
+      },
+    });
+  }, [JSON.stringify(data)]);
 
   function setArr(key, idx, val) {
     setForm((p) => { const arr = [...p[key]]; arr[idx] = val; return { ...p, [key]: arr }; });
