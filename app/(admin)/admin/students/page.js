@@ -149,30 +149,22 @@ export default function StudentPage() {
         student.webinarName.toLowerCase().includes(searchText);
 
       const matchesWebinarStatus =
-        webinarStatus === "ALL" ||
-        student.webinarStatus === webinarStatus;
+        webinarStatus === "ALL" || student.webinarStatus === webinarStatus;
 
       const matchesPaymentStatus =
-        paymentStatus === "ALL" ||
-        student.paymentStatus === paymentStatus;
+        paymentStatus === "ALL" || student.paymentStatus === paymentStatus;
 
-      return (
-        matchesSearch &&
-        matchesWebinarStatus &&
-        matchesPaymentStatus
-      );
+      return matchesSearch && matchesWebinarStatus && matchesPaymentStatus;
     });
   }, [search, webinarStatus, paymentStatus]);
 
-  const totalPages = Math.ceil(
-    filteredStudents.length / ITEMS_PER_PAGE
-  );
+  const totalPages = Math.ceil(filteredStudents.length / ITEMS_PER_PAGE);
 
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
 
   const paginatedStudents = filteredStudents.slice(
     startIndex,
-    startIndex + ITEMS_PER_PAGE
+    startIndex + ITEMS_PER_PAGE,
   );
 
   const handleSearch = (value) => {
@@ -233,26 +225,11 @@ export default function StudentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Students
-        </h1>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Manage webinar students and their payment details
-        </p>
-      </div>
-
+    <div className="min-h-screen py-4">
       {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-
         <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <p className="text-sm text-gray-500">
-            Total Students
-          </p>
+          <p className="text-sm text-gray-500">Total Students</p>
 
           <p className="mt-2 text-2xl font-bold text-gray-900">
             {dummyStudents.length}
@@ -260,43 +237,35 @@ export default function StudentPage() {
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <p className="text-sm text-gray-500">
-            Paid Students
-          </p>
+          <p className="text-sm text-gray-500">Paid Students</p>
 
           <p className="mt-2 text-2xl font-bold text-green-600">
             {
               dummyStudents.filter(
-                (student) => student.paymentStatus === "PAID"
+                (student) => student.paymentStatus === "PAID",
               ).length
             }
           </p>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <p className="text-sm text-gray-500">
-            Pending Payments
-          </p>
+          <p className="text-sm text-gray-500">Pending Payments</p>
 
           <p className="mt-2 text-2xl font-bold text-yellow-600">
             {
               dummyStudents.filter(
-                (student) => student.paymentStatus === "PENDING"
+                (student) => student.paymentStatus === "PENDING",
               ).length
             }
           </p>
         </div>
-
       </div>
 
       {/* Filters */}
       <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4">
-
         <div className="flex flex-col lg:flex-row gap-3">
-
           {/* Search */}
           <div className="relative flex-1">
-
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
 
             <input
@@ -306,15 +275,12 @@ export default function StudentPage() {
               onChange={(e) => handleSearch(e.target.value)}
               className="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-lg text-sm outline-none focus:border-gray-400"
             />
-
           </div>
 
           {/* Webinar Status */}
           <select
             value={webinarStatus}
-            onChange={(e) =>
-              handleWebinarStatus(e.target.value)
-            }
+            onChange={(e) => handleWebinarStatus(e.target.value)}
             className="h-11 px-4 border border-gray-200 rounded-lg text-sm bg-white outline-none"
           >
             <option value="ALL">All Webinar Status</option>
@@ -327,9 +293,7 @@ export default function StudentPage() {
           {/* Payment Status */}
           <select
             value={paymentStatus}
-            onChange={(e) =>
-              handlePaymentStatus(e.target.value)
-            }
+            onChange={(e) => handlePaymentStatus(e.target.value)}
             className="h-11 px-4 border border-gray-200 rounded-lg text-sm bg-white outline-none"
           >
             <option value="ALL">All Payment Status</option>
@@ -347,22 +311,15 @@ export default function StudentPage() {
             <SlidersHorizontal className="w-4 h-4" />
             Clear
           </button>
-
         </div>
-
       </div>
 
       {/* Table */}
       <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
         <div className="overflow-x-auto">
-
           <table className="w-full text-left">
-
             <thead className="bg-gray-50 border-b border-gray-200">
-
               <tr>
-
                 <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">
                   Student
                 </th>
@@ -390,26 +347,16 @@ export default function StudentPage() {
                 <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase text-right">
                   Action
                 </th>
-
               </tr>
-
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-
               {paginatedStudents.length > 0 ? (
                 paginatedStudents.map((student) => (
-
-                  <tr
-                    key={student.id}
-                    className="hover:bg-gray-50 transition"
-                  >
-
+                  <tr key={student.id} className="hover:bg-gray-50 transition">
                     {/* Student */}
                     <td className="px-5 py-4">
-
                       <div className="flex items-center gap-3">
-
                         <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-600">
                           {student.studentName
                             .split(" ")
@@ -427,105 +374,86 @@ export default function StudentPage() {
                             {student.email}
                           </p>
                         </div>
-
                       </div>
-
                     </td>
 
                     {/* Webinar */}
                     <td className="px-5 py-4">
-
                       <p className="text-sm font-medium text-gray-900 max-w-[260px]">
                         {student.webinarName}
                       </p>
-
                     </td>
 
                     {/* Webinar Status */}
                     <td className="px-5 py-4">
-
                       <span
                         className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${getWebinarStatusStyle(
-                          student.webinarStatus
+                          student.webinarStatus,
                         )}`}
                       >
                         {student.webinarStatus}
                       </span>
-
                     </td>
 
                     {/* Payment */}
                     <td className="px-5 py-4">
-
                       <span
                         className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${getPaymentStatusStyle(
-                          student.paymentStatus
+                          student.paymentStatus,
                         )}`}
                       >
                         {student.paymentStatus}
                       </span>
-
                     </td>
 
                     {/* Amount */}
                     <td className="px-5 py-4">
-
                       <span className="text-sm font-semibold text-gray-900">
                         ₹{student.amount}
                       </span>
-
                     </td>
 
                     {/* Date */}
                     <td className="px-5 py-4">
-
                       <div>
                         <p className="text-sm font-medium text-gray-900">
-                          {new Date(
-                            student.startAt
-                          ).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                          {new Date(student.startAt).toLocaleDateString(
+                            "en-IN",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )}
                         </p>
 
                         <p className="text-xs text-gray-500 mt-0.5">
-                          {new Date(
-                            student.startAt
-                          ).toLocaleTimeString("en-IN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: true,
-                          })}
+                          {new Date(student.startAt).toLocaleTimeString(
+                            "en-IN",
+                            {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: true,
+                            },
+                          )}
                         </p>
                       </div>
-
                     </td>
 
                     {/* Action */}
                     <td className="px-5 py-4 text-right">
-
                       <button
                         type="button"
                         className="text-sm font-semibold text-gray-900 hover:underline"
                       >
                         View
                       </button>
-
                     </td>
-
                   </tr>
-
                 ))
               ) : (
-
                 <tr>
-
-                  <td
-                    colSpan="7"
-                    className="px-5 py-16 text-center"
-                  >
+                  <td colSpan="7" className="px-5 py-16 text-center">
                     <p className="text-sm font-semibold text-gray-900">
                       No students found
                     </p>
@@ -534,21 +462,15 @@ export default function StudentPage() {
                       Try changing your search or filters.
                     </p>
                   </td>
-
                 </tr>
-
               )}
-
             </tbody>
-
           </table>
-
         </div>
 
         {/* Pagination */}
         {filteredStudents.length > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-4 border-t border-gray-200">
-
             <p className="text-sm text-gray-500">
               Showing{" "}
               <span className="font-medium text-gray-900">
@@ -556,10 +478,7 @@ export default function StudentPage() {
               </span>{" "}
               to{" "}
               <span className="font-medium text-gray-900">
-                {Math.min(
-                  startIndex + ITEMS_PER_PAGE,
-                  filteredStudents.length
-                )}
+                {Math.min(startIndex + ITEMS_PER_PAGE, filteredStudents.length)}
               </span>{" "}
               of{" "}
               <span className="font-medium text-gray-900">
@@ -569,56 +488,44 @@ export default function StudentPage() {
             </p>
 
             <div className="flex items-center gap-1">
-
               <button
                 type="button"
                 disabled={currentPage === 1}
-                onClick={() =>
-                  setCurrentPage((page) => page - 1)
-                }
+                onClick={() => setCurrentPage((page) => page - 1)}
                 className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
 
-              {Array.from(
-                { length: totalPages },
-                (_, index) => index + 1
-              ).map((page) => (
-
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={`w-9 h-9 rounded-lg text-sm font-medium transition ${
-                    currentPage === page
-                      ? "bg-black text-white"
-                      : "text-gray-600 hover:bg-gray-100"
-                  }`}
-                >
-                  {page}
-                </button>
-
-              ))}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => setCurrentPage(page)}
+                    className={`w-9 h-9 rounded-lg text-sm font-medium transition ${
+                      currentPage === page
+                        ? "bg-black text-white"
+                        : "text-gray-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ),
+              )}
 
               <button
                 type="button"
                 disabled={currentPage === totalPages}
-                onClick={() =>
-                  setCurrentPage((page) => page + 1)
-                }
+                onClick={() => setCurrentPage((page) => page + 1)}
                 className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
-
             </div>
-
           </div>
         )}
-
       </div>
-
     </div>
   );
 }

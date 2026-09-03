@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { X, Upload } from "lucide-react";
 import SectionWrapper from "./SectionWrapper";
-import { Field } from "./HeroSection";
+import { Field, SubHeading } from "./HeroSection";
 import { ArrayField } from "./WhySection";
 import { toast } from "react-toastify";
 
@@ -89,19 +89,22 @@ export default function FounderSection({ data, onSave, saving }) {
         />
       ))}
 
-      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mt-2">Image</p>
+      <SubHeading label="Image" />
       {imagePreview ? (
-        <div className="relative w-full h-48 rounded-xl overflow-hidden border border-gray-200">
+        <div className="relative w-full h-48 rounded-xl overflow-hidden border border-slate-200">
           <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-          <button type="button" onClick={clearImage} className="absolute top-2 right-2 w-8 h-8 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center transition">
-            <X className="w-4 h-4" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+          <button type="button" onClick={clearImage} className="absolute top-2 right-2 w-8 h-8 bg-black/70 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition">
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       ) : (
-        <label htmlFor="founder-image" className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-gray-500 hover:bg-gray-50 transition">
-          <Upload className="w-7 h-7 text-gray-400 mb-2" />
-          <p className="text-sm font-medium text-gray-600">Click to upload image</p>
-          <p className="text-xs text-gray-400 mt-1">Only WEBP • Max 1MB</p>
+        <label htmlFor="founder-image" className="group flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 transition">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 group-hover:bg-indigo-100 transition mb-2">
+            <Upload className="w-5 h-5 text-slate-400 group-hover:text-indigo-500 transition" />
+          </span>
+          <p className="text-sm font-semibold text-slate-600 group-hover:text-indigo-600 transition">Click to upload image</p>
+          <p className="text-xs text-slate-400 mt-0.5">WEBP only · Max 1MB</p>
           <input id="founder-image" type="file" accept="image/webp" onChange={handleImageChange} className="hidden" />
         </label>
       )}

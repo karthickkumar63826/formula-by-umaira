@@ -150,39 +150,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-
-      {/* =====================================================
-          HEADER
-      ====================================================== */}
-
-      <div className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Dashboard
-            </h1>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Overview of your webinars and student registrations.
-            </p>
-          </div>
-
-          <button
-            className="inline-flex items-center justify-center gap-2
-            rounded-lg bg-black px-4 py-2.5 text-sm font-medium
-            text-white hover:bg-gray-800 transition"
-          >
-            View Reports
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* =====================================================
-          STAT CARDS
-      ====================================================== */}
-
+    <div className="min-h-screen py-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -208,8 +176,10 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
-                <div className="w-10 h-10 rounded-lg bg-gray-100
-                  flex items-center justify-center">
+                <div
+                  className="w-10 h-10 rounded-lg bg-gray-100
+                  flex items-center justify-center"
+                >
                   <Icon className="w-5 h-5 text-gray-700" />
                 </div>
               </div>
@@ -223,13 +193,11 @@ export default function DashboardPage() {
       ====================================================== */}
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-
         {/* =================================================
             RECENTLY ENROLLED STUDENTS
         ================================================== */}
 
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
           {/* Table Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
             <div>
@@ -309,8 +277,10 @@ export default function DashboardPage() {
 
                     {/* Status */}
                     <td className="px-5 py-4">
-                      <span className="inline-flex items-center rounded-full
-                        bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                      <span
+                        className="inline-flex items-center rounded-full
+                        bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700"
+                      >
                         {student.status}
                       </span>
                     </td>
@@ -326,13 +296,10 @@ export default function DashboardPage() {
         ================================================== */}
 
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
           {/* Table Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
             <div>
-              <h2 className="font-semibold text-gray-900">
-                Upcoming Webinars
-              </h2>
+              <h2 className="font-semibold text-gray-900">Upcoming Webinars</h2>
 
               <p className="text-xs text-gray-500 mt-1">
                 Your upcoming webinar schedule
@@ -376,8 +343,10 @@ export default function DashboardPage() {
                     {/* Webinar */}
                     <td className="px-5 py-4">
                       <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-gray-100
-                          flex items-center justify-center shrink-0">
+                        <div
+                          className="w-9 h-9 rounded-lg bg-gray-100
+                          flex items-center justify-center shrink-0"
+                        >
                           <Video className="w-4 h-4 text-gray-600" />
                         </div>
 
@@ -417,7 +386,9 @@ export default function DashboardPage() {
 
                     {/* Status */}
                     <td className="px-5 py-4">
-                      <span className={`inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium  ${webinar.status === "Completed" ? "text-gray-700" : "text-blue-700"}`}>
+                      <span
+                        className={`inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium  ${webinar.status === "Completed" ? "text-gray-700" : "text-blue-700"}`}
+                      >
                         {webinar.status}
                       </span>
                     </td>

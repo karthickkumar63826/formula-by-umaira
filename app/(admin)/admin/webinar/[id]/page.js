@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, LayoutTemplate } from "lucide-react";
 import { toast } from "react-toastify";
 
 import HeroSection from "./sections/HeroSection";
@@ -69,9 +69,12 @@ export default function WebinarDetailPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to fetch webinar");
       const webinarData = data.data;
-      // Safely parse content if it came back as a string (double-serialized)
       if (typeof webinarData.content === "string") {
-        try { webinarData.content = JSON.parse(webinarData.content); } catch { webinarData.content = {}; }
+        try {
+          webinarData.content = JSON.parse(webinarData.content);
+        } catch {
+          webinarData.content = {};
+        }
       }
       setWebinar(webinarData);
       setSectionContent(webinarData.content || {});
@@ -90,12 +93,13 @@ export default function WebinarDetailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sectionData),
       });
-
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to save section");
-
       const updatedContent = data.data?.content ?? {};
-      setSectionContent((prev) => ({ ...prev, [sectionKey]: updatedContent[sectionKey] ?? sectionData }));
+      setSectionContent((prev) => ({
+        ...prev,
+        [sectionKey]: updatedContent[sectionKey] ?? sectionData,
+      }));
       setWebinar((prev) => ({ ...prev, content: updatedContent }));
       toast.success(`${sectionKey} section saved!`);
     } catch (err) {
@@ -105,78 +109,133 @@ export default function WebinarDetailPage() {
     }
   }
 
-  const content = sectionContent;
+  const filledCount = SECTIONS.filter(
+    ({ key }) =>
+      !!sectionContent[key] && Object.keys(sectionContent[key]).length > 0,
+  ).length;
+
   const ActiveComponent = SECTION_COMPONENTS[activeSection];
+  const activeLabel = SECTIONS.find((s) => s.key === activeSection)?.label;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#f4f6fb] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-9 h-9 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+          <p className="text-sm text-slate-500 font-medium">
+            Loading webinar...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gray-50">
+    <div className="h-[calc(100vh-4rem)] bg-[#f4f6fb] pt-4">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,31,75,0.06)] sm:rounded-3xl">
+        {/* EDITOR HEADER */}
+        <header className="z-10 flex shrink-0 items-center gap-0 border-b border-slate-100 bg-white px-4 py-0 sm:px-6">
+          {/* Left: back + title */}
+          <div className="flex items-center gap-4 flex-1 py-4">
+            <button
+              onClick={() => router.back()}
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-950 transition hover:bg-blue-100"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
 
-      {/* TOP BAR — fixed, never scrolls */}
-      <header className="shrink-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center gap-4 z-10">
-        <button onClick={() => router.back()} className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 transition">
-          <ArrowLeft className="w-4 h-4" />
-          Back
-        </button>
-        <div className="h-5 w-px bg-gray-200" />
-        <div>
-          <p className="text-sm font-bold text-gray-900 line-clamp-1">{webinar?.title}</p>
-          <p className="text-xs text-gray-400">Content Management</p>
-        </div>
-      </header>
-
-      {/* BODY — fills remaining height, never overflows */}
-      <div className="flex flex-1 overflow-hidden">
-
-        {/* SIDEBAR — fixed height, only sidebar scrolls */}
-        <aside className="w-60 shrink-0 bg-white border-r border-gray-200 flex flex-col overflow-hidden">
-          <div className="px-3 py-3 border-b border-gray-100">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Sections</p>
+            <div className="flex items-center gap-2.5">
+              <div className="h-4 w-px bg-slate-200" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-slate-900">
+                  {webinar?.title}
+                </p>
+                <p className="hidden text-xs text-slate-400 sm:block">
+                  Webinar content editor
+                </p>
+              </div>
+            </div>
           </div>
-          <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
-            {SECTIONS.map(({ key, label }) => {
-              const filled = !!content[key] && Object.keys(content[key]).length > 0;
-              return (
-                <button
-                  key={key}
-                  onClick={() => setActiveSection(key)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-left ${
-                    activeSection === key
-                      ? "bg-black text-white"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
-                >
-                  <span>{label}</span>
-                  {filled && (
-                    <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${activeSection === key ? "text-white/70" : "text-green-500"}`} />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
 
-        {/* CONTENT AREA — only this scrolls */}
-        <main className="flex-1 overflow-y-auto bg-gray-50">
-          <div className="max-w-3xl mx-auto p-6 pb-10">
-            {ActiveComponent && (
-              <ActiveComponent
-                key={activeSection}
-                data={sectionContent[activeSection] || {}}
-                onSave={(data) => handleSaveSection(activeSection, data)}
-                saving={saving}
+          {/* Right: progress pill */}
+          <div className="flex items-center gap-3 py-4">
+            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+              <LayoutTemplate className="h-3.5 w-3.5 text-blue-700" />
+              <span className="text-xs font-semibold text-slate-600">
+                {filledCount} / {SECTIONS.length} sections
+              </span>
+            </div>
+            <div className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-slate-100 sm:block">
+              <div
+                className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                style={{ width: `${(filledCount / SECTIONS.length) * 100}%` }}
               />
-            )}
+            </div>
           </div>
-        </main>
+        </header>
 
+        {/* BODY */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* SECTION NAVIGATION */}
+          <aside className="flex w-14 shrink-0 flex-col overflow-hidden border-r border-slate-100 bg-white shadow-sm sm:w-56">
+            <div className="border-b border-slate-100 bg-slate-50 px-2 py-3 sm:px-4">
+              <p className="hidden text-[10px] font-bold uppercase tracking-widest text-slate-400 sm:block">
+                Page Sections
+              </p>
+            </div>
+            <nav className="flex-1 space-y-0.5 overflow-y-auto p-1 sm:p-2">
+              {SECTIONS.map(({ key, label }, index) => {
+                const filled =
+                  !!sectionContent[key] &&
+                  Object.keys(sectionContent[key]).length > 0;
+                const isActive = activeSection === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setActiveSection(key)}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-2.5 text-left text-sm font-medium transition sm:px-3 ${
+                      isActive
+                        ? "bg-blue-950 text-white shadow-sm"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
+                        isActive
+                          ? "bg-white/15 text-white"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="hidden flex-1 truncate sm:block">
+                      {label}
+                    </span>
+                    {filled && (
+                      <CheckCircle2
+                        className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-amber-400" : "text-emerald-500"}`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* CONTENT AREA */}
+          <main className="flex-1 overflow-y-auto bg-[#f4f6fb]">
+            <div className="mx-auto max-w-3xl p-4 pb-10 sm:p-6 sm:pb-12">
+              {ActiveComponent && (
+                <ActiveComponent
+                  key={activeSection}
+                  data={sectionContent[activeSection] || {}}
+                  onSave={(data) => handleSaveSection(activeSection, data)}
+                  saving={saving}
+                />
+              )}
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );

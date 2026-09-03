@@ -64,10 +64,13 @@ export default function AdminLoginPage() {
       ====================================================== */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 sm:px-10 lg:px-16 xl:px-24 py-10">
         <div className="w-full max-w-md">
-
           {/* Logo */}
           <div className="mb-2 mb-md-10">
-            <img src="/siteimages/fbuimagelogo.png" alt="fbu" className="h-30 w-auto m-auto object-contain" />
+            <img
+              src="/siteimages/fbuimagelogo.png"
+              alt="fbu"
+              className="h-30 w-auto m-auto object-contain"
+            />
           </div>
 
           {/* Header */}
@@ -76,7 +79,7 @@ export default function AdminLoginPage() {
               Welcome back
             </p>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-blue-950 tracking-tight">
               Sign in to your account
             </h1>
 
@@ -87,7 +90,6 @@ export default function AdminLoginPage() {
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
-
             {/* Email */}
             <div>
               <label
@@ -150,11 +152,7 @@ export default function AdminLoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2
                   p-2 text-gray-400 hover:text-gray-700 transition cursor-pointer"
-                  aria-label={
-                    showPassword
-                      ? "Hide password"
-                      : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
                     /* Eye Off */
@@ -186,11 +184,7 @@ export default function AdminLoginPage() {
                         d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
                       />
 
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="3"
-                      />
+                      <circle cx="12" cy="12" r="3" />
                     </svg>
                   )}
                 </button>
@@ -213,7 +207,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl bg-black text-white
+              className="w-full h-12 rounded-xl bg-blue-950 text-white
               font-semibold hover:bg-gray-800
               focus:outline-none focus:ring-2 focus:ring-black
               focus:ring-offset-2
@@ -242,7 +236,6 @@ export default function AdminLoginPage() {
                       d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
                     />
                   </svg>
-
                   Signing in...
                 </span>
               ) : (
