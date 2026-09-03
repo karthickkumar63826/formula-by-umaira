@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import SectionWrapper from "./SectionWrapper";
-import { Field } from "./HeroSection";
+import { Field, SubHeading } from "./HeroSection";
 import { ArrayField } from "./WhySection";
 
 const DEFAULT = {
@@ -55,7 +55,7 @@ export default function StorySection({ data, onSave, saving }) {
         onRemove={(i) => removeArr("questions", i)}
       />
 
-      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mt-2">Framework</p>
+      <SubHeading label="Framework" />
       <Field label="Framework Headline" value={form.framework.headline} onChange={(v) => setFramework("headline", v)} />
       <ArrayField label="Framework Paragraphs" items={form.framework.paragraphs} textarea
         onChange={(i, v) => setFrameworkArr(i, v)}

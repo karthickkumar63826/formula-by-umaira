@@ -27,8 +27,8 @@ export default function AudienceFitSection({ data, onSave, saving }) {
   return (
     <SectionWrapper title="Audience Fit" onSave={() => onSave(form)} saving={saving}>
       {[["for", "For"], ["notFor", "Not For"]].map(([key, label]) => (
-        <div key={key} className="border border-gray-200 rounded-xl p-4 space-y-3">
-          <p className="text-sm font-semibold text-gray-700">{label}</p>
+        <div key={key} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+          <p className="text-sm font-semibold text-slate-700">{label}</p>
           <Field label="Headline" value={form[key].headline} onChange={(v) => setGroup(key, "headline", v)} />
           <ArrayField label="Items" items={form[key].items}
             onChange={(i, v) => setItem(key, i, v)}

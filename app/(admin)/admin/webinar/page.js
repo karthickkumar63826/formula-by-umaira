@@ -1,9 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CalendarDays, Users, Plus, X, Clock3, Upload, Pencil, Edit } from "lucide-react";
+import {
+  CalendarDays,
+  Users,
+  Plus,
+  Clock3,
+  Edit,
+  Sparkles,
+  Video,
+  BarChart3,
+  CheckCircle2,
+  Timer,
+} from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { toast } from "react-toastify";
+import WebinarFormModal from "./WebinarFormModal";
 
 export default function WebinarPage() {
   const [webinars, setWebinars] = useState([]);
@@ -45,7 +58,7 @@ export default function WebinarPage() {
       const result = await response.json();
       if (result.success) setWebinars(result.data);
       else throw new Error("Failed to fetch webinars");
-    } catch (error) {
+    } catch {
       setError("Failed to load webinars");
     } finally {
       setLoading(false);
@@ -71,19 +84,16 @@ export default function WebinarPage() {
   function handleImageChange(e) {
     const file = e.target.files[0];
     if (!file) return;
-
     if (file.type !== "image/webp") {
       toast.error("Only WEBP images are allowed");
       e.target.value = "";
       return;
     }
-
     if (file.size > 1 * 1024 * 1024) {
       toast.error("Image size must be under 1MB");
       e.target.value = "";
       return;
     }
-
     setImagePreview(URL.createObjectURL(file));
     setForm((prev) => ({ ...prev, image: file }));
   }
@@ -91,9 +101,7 @@ export default function WebinarPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setFormLoading(true);
-
     try {
-      // Step 1: Upload image if a new file was selected
       let imageData = null;
       if (form.image instanceof File) {
         const imageForm = new FormData();
@@ -126,17 +134,16 @@ export default function WebinarPage() {
       };
 
       if (editingWebinar) {
-        // Step 2a: Update existing webinar
         const res = await fetch(`/api/admin/webinars/${editingWebinar.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Failed to update webinar");
+        if (!res.ok)
+          throw new Error(data.message || "Failed to update webinar");
         toast.success("Webinar updated successfully!");
       } else {
-        // Step 2b: Create new webinar
         if (!form.image) {
           toast.error("Please upload a webinar image");
           setFormLoading(false);
@@ -148,7 +155,8 @@ export default function WebinarPage() {
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Failed to create webinar");
+        if (!res.ok)
+          throw new Error(data.message || "Failed to create webinar");
         toast.success("Webinar created successfully!");
       }
 
@@ -164,10 +172,12 @@ export default function WebinarPage() {
   function openEdit(webinar) {
     let existingImageUrl = null;
     try {
-      const img = typeof webinar.image === "string" ? JSON.parse(webinar.image) : webinar.image;
+      const img =
+        typeof webinar.image === "string"
+          ? JSON.parse(webinar.image)
+          : webinar.image;
       if (img?.imageUrl) existingImageUrl = img.imageUrl;
-    } catch { }
-
+    } catch {}
     setEditingWebinar(webinar);
     setImagePreview(existingImageUrl);
     setForm({
@@ -178,12 +188,16 @@ export default function WebinarPage() {
       price: webinar.price || "",
       currency: webinar.currency || "INR",
       seat_limit: webinar.seatLimit ?? "",
-      start_at: webinar.startAt ? new Date(webinar.startAt).toISOString().slice(0, 16) : "",
+      start_at: webinar.startAt
+        ? new Date(webinar.startAt).toISOString().slice(0, 16)
+        : "",
       duration_minutes: webinar.durationMinutes || "",
       whatsapp_community_link: webinar.whatsappCommunityLink || "",
       seo_title: webinar.seoTitle || "",
       seo_description: webinar.seoDescription || "",
-      seo_keywords: Array.isArray(webinar.seoKeywords) ? webinar.seoKeywords.join(", ") : "",
+      seo_keywords: Array.isArray(webinar.seoKeywords)
+        ? webinar.seoKeywords.join(", ")
+        : "",
     });
     setShowModal(true);
   }
@@ -195,289 +209,249 @@ export default function WebinarPage() {
     setImagePreview(null);
   }
 
+  const statusConfig = {
+    PUBLISHED: {
+      cls: "bg-emerald-100 text-emerald-700 border-emerald-200",
+      dot: "bg-emerald-500",
+    },
+    DRAFT: {
+      cls: "bg-amber-100 text-amber-700 border-amber-200",
+      dot: "bg-amber-500",
+    },
+    COMPLETED: {
+      cls: "bg-violet-100 text-violet-700 border-violet-200",
+      dot: "bg-violet-500",
+    },
+    ARCHIVED: {
+      cls: "bg-slate-100 text-slate-600 border-slate-200",
+      dot: "bg-slate-400",
+    },
+  };
+
   return (
     <>
-      <div className="h-full overflow-y-auto">
-      <div className="bg-gray-50 p-4 sm:p-6 lg:p-8 pb-28">
-
-        {/* PAGE HEADER */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="h-full overflow-y-auto bg-white mt-4 rounded-2xl shadow-lg">
+        <div className="min-h-full p-4 pb-28 sm:p-6 lg:p-8 lg:pb-8 max-w-[1600px] mx-auto">
+          {/* HEADER */}
+          <div className="mb-6 flex gap-4 items-center justify-between">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Webinars</h1>
-              <p className="mt-1 text-sm text-gray-500">Manage your webinars and track student registrations.</p>
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-indigo-500">
+                <Video className="h-3.5 w-3.5" /> Learning sessions
+              </div>
+              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+                Webinars
+              </h1>
             </div>
             <button
+              type="button"
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center justify-center gap-2 bg-black text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-800 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-br from-gray-900 to-gray-950 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[#1a3070] active:translate-y-0"
             >
-              <Plus className="w-4 h-4" />
-              Add Webinar
+              <Plus className="h-4 w-4" /> New Webinar
             </button>
           </div>
-        </div>
 
-        {/* WEBINAR CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          {loading ? (
-            Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm animate-pulse">
-                <div className="h-52 bg-gray-200"></div>
-                <div className="p-5 space-y-4">
-                  <div className="h-10 bg-gray-200 rounded-xl"></div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="h-12 bg-gray-200 rounded-lg"></div>
-                    <div className="h-12 bg-gray-200 rounded-lg"></div>
-                  </div>
-                  <div className="h-11 bg-gray-200 rounded-xl"></div>
-                </div>
-              </div>
-            ))
-          ) : error ? (
-            <div className="col-span-full min-h-[500px] flex flex-col items-center justify-center text-center">
-              <img src="/siteimages/error.png"></img>
-              <h3 className="text-lg font-semibold text-gray-900">Something went wrong</h3>
-              <p className="mt-1 text-sm text-gray-500">We couldn't load the webinars. Please try again.</p>
-              <button onClick={fetchWebinars} className="mt-5 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-gray-800 transition">
-                Retry
-              </button>
-            </div>
-          ) : webinars.length === 0 ? (
-            <div className="col-span-full min-h-[500px] flex flex-col items-center justify-center text-center">
-              <img className="w-75 h-75 opacity-70" src="/siteimages/nowebinar.png"></img>
-              <h3 className="text-lg font-semibold text-gray-900">No Webinars Found</h3>
-              <p className="mt-1 text-sm text-gray-500">You haven't created any webinars yet.</p>
-              <button onClick={() => setShowModal(true)} className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-gray-800 transition">
-                <Plus className="w-4 h-4" /> Add Webinar
-              </button>
-            </div>
-          ) : (
-            webinars.map((webinar) => {
-              const isCompleted = webinar.status === "COMPLETED";
-              let imageUrl = "/siteimages/1.png";
-              try {
-                const imageData = typeof webinar.image === "string" ? JSON.parse(webinar.image) : webinar.image;
-                if (imageData?.imageUrl) imageUrl = imageData.imageUrl;
-              } catch { }
-
-              return (
-                <div key={webinar.id} className={`group bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 ${isCompleted ? "grayscale opacity-80" : ""}`}>
-                  <div className="relative h-52 overflow-hidden bg-gray-100">
-                    <img src={imageUrl} alt={webinar.title} className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${isCompleted ? "grayscale" : ""}`} />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                    <div className="absolute top-4 right-4">
-                      <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${isCompleted ? "bg-black text-white" : "bg-white text-gray-900"}`}>
-                        {webinar.status}
-                      </span>
+          {/* CARDS GRID */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {loading ? (
+              Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="animate-pulse overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-100"
+                >
+                  <div className="h-48 bg-slate-200" />
+                  <div className="p-4 space-y-3">
+                    <div className="h-5 w-3/4 rounded-lg bg-slate-200" />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="h-14 rounded-xl bg-slate-100" />
+                      <div className="h-14 rounded-xl bg-slate-100" />
                     </div>
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <h2 className="text-xl font-bold text-white line-clamp-2">{webinar.title}</h2>
-                    </div>
-                  </div>
-
-                  <div className="p-5">
-                    <div className="flex items-center justify-between bg-gray-50 rounded-xl p-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
-                          <Users className="w-4 h-4 text-gray-600" />
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-400">Students Enrolled</p>
-                          <p className="text-sm font-bold text-gray-900">0 Students</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-gray-400">Total Seats</p>
-                        <p className="text-sm font-semibold text-gray-900">{webinar.seatLimit ?? "∞"}</p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center">
-                          <CalendarDays className="w-4 h-4 text-gray-600" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs text-gray-400">Start Date</p>
-                          <p className="text-sm font-semibold text-gray-900 truncate">
-                            {new Date(webinar.startAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center">
-                          <Clock3 className="w-4 h-4 text-gray-600" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs text-gray-400">Start Time</p>
-                          <p className="text-sm font-semibold text-gray-900">
-                            {new Date(webinar.startAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 flex gap-2">
-                      <Link href={`/admin/webinar/${webinar.id}`} className="flex items-center justify-center flex-1 py-3 rounded-xl text-sm font-semibold bg-black text-white hover:bg-gray-800 transition">
-                        View content
-                      </Link>
-                      <button
-                        onClick={() => openEdit(webinar)}
-                        className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl text-sm font-semibold border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <div className="h-10 rounded-xl bg-slate-200" />
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-      </div>
-
-      {/* ADD WEBINAR MODAL */}
-      {showModal && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal}></div>
-
-          <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
-
-            {/* MODAL HEADER */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">{editingWebinar ? "Edit Webinar" : "Add Webinar"}</h2>
-                <p className="text-sm text-gray-500 mt-1">{editingWebinar ? "Update webinar details" : "Create a new webinar"}</p>
-              </div>
-              <button type="button" onClick={closeModal} className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* FORM */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-5">
-
-              {/* Image Upload */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Webinar Image</label>
-
-                {imagePreview ? (
-                  <div className="relative w-full h-48 rounded-xl overflow-hidden border border-gray-200">
-                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => { setImagePreview(null); setForm((prev) => ({ ...prev, image: null })); }}
-                      className="absolute top-2 right-2 w-8 h-8 bg-black/60 hover:bg-black text-white rounded-full flex items-center justify-center transition"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <label htmlFor="webinar-image" className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-gray-500 hover:bg-gray-50 transition">
-                    <Upload className="w-7 h-7 text-gray-400 mb-2" />
-                    <p className="text-sm font-medium text-gray-600">Click to upload image</p>
-                    <p className="text-xs text-gray-400 mt-1">Only WEBP • Max 1MB</p>
-                    <input id="webinar-image" type="file" accept="image/webp" onChange={handleImageChange} className="hidden" />
-                  </label>
-                )}
-              </div>
-
-              {/* Basic Info */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Title</label>
-                  <input name="title" type="text" placeholder="Webinar title" value={form.title} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" required />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Slug</label>
-                  <input name="slug" type="text" placeholder="webinar-slug-url" value={form.slug} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" required />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
-                  <select name="status" value={form.status} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition">
-                    <option value="DRAFT">Draft</option>
-                    <option value="PUBLISHED">Published</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="ARCHIVED">Archived</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Seat Limit</label>
-                  <input name="seat_limit" type="number" min="1" placeholder="Max seats" value={form.seat_limit} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" />
-                </div>
-              </div>
-
-              {/* Pricing */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Currency</label>
-                  <select name="currency" value={form.currency} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition">
-                    <option value="INR">INR</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Price</label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm">₹</span>
-                    <input name="price" type="number" min="0" placeholder="0" value={form.price} onChange={handleChange} className="w-full h-11 pl-9 pr-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" required />
-                  </div>
-                </div>
-              </div>
-
-              {/* Schedule */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Start Date & Time</label>
-                  <input name="start_at" type="datetime-local" value={form.start_at} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" required />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Duration (minutes)</label>
-                  <input name="duration_minutes" type="number" min="1" placeholder="60" value={form.duration_minutes} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" required />
-                </div>
-              </div>
-
-              {/* WhatsApp */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">WhatsApp Community Link</label>
-                <input name="whatsapp_community_link" type="url" placeholder="https://chat.whatsapp.com/..." value={form.whatsapp_community_link} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" />
-              </div>
-
-              {/* SEO */}
-              <div className="space-y-4">
-                <p className="text-sm font-bold text-gray-700 border-t pt-4">SEO Settings</p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">SEO Title</label>
-                    <input name="seo_title" type="text" placeholder="SEO title" value={form.seo_title} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">SEO Keywords <span className="text-xs text-gray-400">(comma separated)</span></label>
-                    <input name="seo_keywords" type="text" placeholder="react, nextjs, webinar" value={form.seo_keywords} onChange={handleChange} className="w-full h-11 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition" />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">SEO Description</label>
-                  <textarea name="seo_description" placeholder="SEO description" value={form.seo_description} onChange={handleChange} rows={3} className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition resize-none" />
-                </div>
-              </div>
-
-              {/* ACTION BUTTONS */}
-              <div className="flex items-center justify-end gap-3 pt-3">
-                <button type="button" onClick={closeModal} className="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50 transition">
-                  Cancel
-                </button>
-                <button type="submit" disabled={formLoading} className="px-5 py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50 transition">
-                  {formLoading ? (editingWebinar ? "Saving..." : "Creating...") : (editingWebinar ? "Save Changes" : "Add Webinar")}
+              ))
+            ) : error ? (
+              <div className="col-span-full flex min-h-[400px] flex-col items-center justify-center gap-3 text-center">
+                <img
+                  src="/siteimages/error.png"
+                  alt="Error"
+                  className="h-32 opacity-70"
+                />
+                <p className="text-base font-semibold text-slate-700">
+                  Something went wrong
+                </p>
+                <p className="text-sm text-slate-500">
+                  We couldn&apos;t load the webinars.
+                </p>
+                <button
+                  onClick={fetchWebinars}
+                  className="mt-2 rounded-xl bg-[#0f1f4b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3070] transition"
+                >
+                  Retry
                 </button>
               </div>
+            ) : webinars.length === 0 ? (
+              <div className="col-span-full flex min-h-[400px] flex-col items-center justify-center gap-3 text-center">
+                <img
+                  src="/siteimages/nowebinar.png"
+                  alt="No webinars"
+                  className="h-40 opacity-70"
+                />
+                <p className="text-base font-semibold text-slate-700">
+                  No Webinars Yet
+                </p>
+                <p className="text-sm text-slate-500">
+                  Create your first webinar to get started.
+                </p>
+                <button
+                  onClick={() => setShowModal(true)}
+                  className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#0f1f4b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3070] transition"
+                >
+                  <Plus className="h-4 w-4" /> New Webinar
+                </button>
+              </div>
+            ) : (
+              webinars.map((webinar) => {
+                const sc = statusConfig[webinar.status] || statusConfig.DRAFT;
+                let imageUrl = "/siteimages/1.png";
+                try {
+                  const img =
+                    typeof webinar.image === "string"
+                      ? JSON.parse(webinar.image)
+                      : webinar.image;
+                  if (img?.imageUrl) imageUrl = img.imageUrl;
+                } catch {}
 
-            </form>
+                const startDate = new Date(webinar.startAt);
+                const isCompleted = webinar.status === "COMPLETED";
+
+                return (
+                  <div
+                    key={webinar.id}
+                    className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/80 ${isCompleted ? "opacity-75" : ""}`}
+                  >
+                    {/* Thumbnail */}
+                    <div className="relative h-44 overflow-hidden bg-slate-100 shrink-0">
+                      <img
+                        src={imageUrl}
+                        alt={webinar.title}
+                        className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${isCompleted ? "grayscale" : ""}`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                      <div className="absolute top-3 left-3">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${sc.cls}`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${sc.dot}`}
+                          />
+                          {webinar.status}
+                        </span>
+                      </div>
+                      <div className="absolute top-3 right-3">
+                        <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                          {webinar.price
+                            ? `${webinar.currency} ${webinar.price}`
+                            : "Free"}
+                        </span>
+                      </div>
+                      <div className="absolute bottom-0 left-0 right-0 p-3">
+                        <h2 className="line-clamp-2 text-sm font-bold leading-snug text-white">
+                          {webinar.title}
+                        </h2>
+                      </div>
+                    </div>
+
+                    {/* Body */}
+                    <div className="flex flex-1 flex-col p-4 gap-3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                          <div className="min-w-0">
+                            <p className="text-[10px] text-slate-400 font-medium">
+                              Date
+                            </p>
+                            <p className="truncate text-xs font-semibold text-slate-700">
+                              {startDate.toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+                          <Clock3 className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                          <div className="min-w-0">
+                            <p className="text-[10px] text-slate-400 font-medium">
+                              Time
+                            </p>
+                            <p className="text-xs font-semibold text-slate-700">
+                              {startDate.toLocaleTimeString("en-IN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: true,
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between rounded-xl bg-indigo-50 border border-indigo-100 px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <Users className="h-3.5 w-3.5 text-indigo-500" />
+                          <span className="text-xs font-semibold text-indigo-700">
+                            {webinar.seatLimit
+                              ? `${webinar.seatLimit} seats`
+                              : "Unlimited"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Timer className="h-3.5 w-3.5 text-indigo-400" />
+                          <span className="text-xs font-medium text-indigo-600">
+                            {webinar.durationMinutes} min
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mt-auto flex gap-2">
+                        <Link
+                          href={`/admin/webinar/${webinar.id}`}
+                          className="flex flex-1 items-center justify-center rounded-xl bg-linear-to-br from-mist-900 to-mist-700 py-2.5 text-xs font-bold text-white transition hover:bg-[#1a3070]"
+                        >
+                          Manage Content
+                        </Link>
+                        <button
+                          onClick={() => openEdit(webinar)}
+                          className="flex items-center justify-center rounded-xl border border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 px-3 py-2.5 text-slate-600 transition hover:bg-slate-100 hover:border-slate-300"
+                        >
+                          <Edit className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
+      </div>
+
+      {showModal && (
+        <WebinarFormModal
+          editingWebinar={editingWebinar}
+          form={form}
+          formLoading={formLoading}
+          imagePreview={imagePreview}
+          onClose={closeModal}
+          onSubmit={handleSubmit}
+          onChange={handleChange}
+          onImageChange={handleImageChange}
+          onImageRemove={() => {
+            setImagePreview(null);
+            setForm((p) => ({ ...p, image: null }));
+          }}
+        />
       )}
     </>
   );

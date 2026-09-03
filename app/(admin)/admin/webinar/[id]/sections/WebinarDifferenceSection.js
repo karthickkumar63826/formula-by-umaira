@@ -41,16 +41,16 @@ export default function WebinarDifferenceSection({ data, onSave, saving }) {
       <Field label="Benefits Headline Text" value={form.headlineText} onChange={(v) => setForm((p) => ({ ...p, headlineText: v }))} />
 
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-gray-700">Benefits</p>
-        <button type="button" onClick={() => setForm((p) => ({ ...p, benefits: [...p.benefits, { title: "", description: "" }] }))} className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-black transition">
-          <Plus className="w-3.5 h-3.5" /> Add
+        <p className="text-sm font-semibold text-slate-700">Benefits</p>
+        <button type="button" onClick={() => setForm((p) => ({ ...p, benefits: [...p.benefits, { title: "", description: "" }] }))} className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 transition">
+          <Plus className="w-3 h-3" /> Add
         </button>
       </div>
 
       {form.benefits.map((item, i) => (
-        <div key={i} className="border border-gray-200 rounded-xl p-4 space-y-3 relative">
+        <div key={i} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3 relative">
           {form.benefits.length > 1 && (
-            <button type="button" onClick={() => setForm((p) => ({ ...p, benefits: p.benefits.filter((_, idx) => idx !== i) }))} className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 transition">
+            <button type="button" onClick={() => setForm((p) => ({ ...p, benefits: p.benefits.filter((_, idx) => idx !== i) }))} className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition">
               <Trash2 className="w-4 h-4" />
             </button>
           )}

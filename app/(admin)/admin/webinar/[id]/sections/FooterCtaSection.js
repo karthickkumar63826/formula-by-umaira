@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import SectionWrapper from "./SectionWrapper";
-import { Field } from "./HeroSection";
+import { Field, SubHeading } from "./HeroSection";
 import { ArrayField } from "./WhySection";
 
 const DEFAULT = {
@@ -47,10 +47,10 @@ export default function FooterCtaSection({ data, onSave, saving }) {
 
       <Field label="Closing Text" textarea value={form.closingText} onChange={(v) => setForm((p) => ({ ...p, closingText: v }))} />
 
-      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mt-2">CTA</p>
+      <SubHeading label="CTA" />
       <Field label="Button Text" value={form.cta.text} onChange={(v) => setForm((p) => ({ ...p, cta: { ...p.cta, text: v } }))} />
 
-      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mt-2">Secondary CTA</p>
+      <SubHeading label="Secondary CTA" />
       <Field label="Button Text" value={form.secondaryCta.text} onChange={(v) => setForm((p) => ({ ...p, secondaryCta: { ...p.secondaryCta, text: v } }))} />
 
       <Field label="Postscript" value={form.postscript} onChange={(v) => setForm((p) => ({ ...p, postscript: v }))} />

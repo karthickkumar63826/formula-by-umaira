@@ -84,9 +84,6 @@ export async function findWebinarBySlug(slug) {
     .select()
     .from(webinars)
     .where(and(eq(webinars.slug, slug), eq(webinars.status, "PUBLISHED")));
-
-  console.log(webinar, "webinar inside repo");
-
   return webinar ?? null;
 }
 
