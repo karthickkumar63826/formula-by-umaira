@@ -29,8 +29,8 @@ const SECTIONS = [
   { key: "founder", label: "Founder" },
   // { key: "scarcity", label: "Scarcity" },
   // { key: "postRegistration", label: "Post Registration" },
-  { key: "footerCta", label: "Footer CTA" },
   { key: "faq", label: "FAQ" },
+  { key: "footerCta", label: "Footer CTA" },
 ];
 
 const SECTION_COMPONENTS = {
@@ -44,8 +44,8 @@ const SECTION_COMPONENTS = {
   founder: FounderSection,
   // scarcity: ScarcitySection,
   // postRegistration: PostRegistrationSection,
-  footerCta: FooterCtaSection,
   faq: FaqSection,
+  footerCta: FooterCtaSection,
 };
 
 export default function WebinarDetailPage() {

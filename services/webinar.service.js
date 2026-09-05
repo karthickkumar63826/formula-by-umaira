@@ -8,6 +8,10 @@ import {
 } from "@/repositories/webinar.repository";
 
 import { WEBINAR_SECTIONS, WEBINAR_STATUSES } from "@/constants/webinar";
+import {
+  WEBINAR_THEME_NAMES,
+  DEFAULT_WEBINAR_THEME,
+} from "@/constants/webinarThemes";
 
 import { removeMedia } from "@/services/media.service";
 
@@ -95,6 +99,14 @@ export async function createWebinarService(data, createdBy) {
     throw new Error("WhatsApp community link cannot exceed 1000 characters");
   }
 
+  const theme = data.theme
+    ? String(data.theme).toUpperCase()
+    : DEFAULT_WEBINAR_THEME;
+
+  if (!WEBINAR_THEME_NAMES.includes(theme)) {
+    throw new Error("Invalid webinar theme");
+  }
+
   const existingWebinar = await findWebinarBySlug(slug);
 
   if (existingWebinar) {
@@ -118,6 +130,8 @@ export async function createWebinarService(data, createdBy) {
       data.seatLimit !== undefined && data.seatLimit !== null
         ? Number(data.seatLimit)
         : null,
+
+    theme,
 
     createdBy,
   };
@@ -306,6 +320,20 @@ export async function updateWebinarService(id, data) {
     }
 
     updateData.whatsappCommunityLink = data.whatsappCommunityLink;
+  }
+
+  if (data.theme !== undefined) {
+    if (typeof data.theme !== "string") {
+      throw new Error("Invalid webinar theme");
+    }
+
+    const theme = data.theme.toUpperCase();
+
+    if (!WEBINAR_THEME_NAMES.includes(theme)) {
+      throw new Error("Invalid webinar theme");
+    }
+
+    updateData.theme = theme;
   }
 
   if (Object.keys(updateData).length === 0) {

@@ -76,6 +76,28 @@ export const webinars = mysqlTable(
 
     content: json().notNull().default({}),
 
+    theme: mysqlEnum("theme", [
+      "RED",
+      "ROSE",
+      "PINK",
+      "FUCHSIA",
+      "PURPLE",
+      "VIOLET",
+      "INDIGO",
+      "BLUE",
+      "SKY",
+      "CYAN",
+      "TEAL",
+      "EMERALD",
+      "GREEN",
+      "LIME",
+      "YELLOW",
+      "AMBER",
+      "ORANGE",
+    ])
+      .default("PINK")
+      .notNull(),
+
     createdBy: char("created_by", { length: 36 })
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),

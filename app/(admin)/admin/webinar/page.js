@@ -17,8 +17,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { toast } from "react-toastify";
 import WebinarFormModal from "./WebinarFormModal";
+import { useRouter } from "next/navigation";
 
 export default function WebinarPage() {
+  const router = useRouter();
   const [webinars, setWebinars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,6 +43,7 @@ export default function WebinarPage() {
     seo_title: "",
     seo_description: "",
     seo_keywords: "",
+    theme: "PINK",
   };
 
   const [form, setForm] = useState(emptyForm);
@@ -130,6 +133,7 @@ export default function WebinarPage() {
         seoKeywords: form.seo_keywords
           ? form.seo_keywords.split(",").map((k) => k.trim())
           : [],
+        theme: form.theme,
         ...(imageData && { image: imageData }),
       };
 
@@ -198,6 +202,7 @@ export default function WebinarPage() {
       seo_keywords: Array.isArray(webinar.seoKeywords)
         ? webinar.seoKeywords.join(", ")
         : "",
+      theme: webinar.theme?.toUpperCase() || "PINK",
     });
     setShowModal(true);
   }
@@ -328,6 +333,21 @@ export default function WebinarPage() {
                 return (
                   <div
                     key={webinar.id}
+                    role="link"
+                    tabIndex={webinar.slug ? 0 : undefined}
+                    onClick={() => {
+                      if (webinar.slug)
+                        router.push(`/webinars/${webinar.slug}`);
+                    }}
+                    onKeyDown={(event) => {
+                      if (
+                        webinar.slug &&
+                        (event.key === "Enter" || event.key === " ")
+                      ) {
+                        event.preventDefault();
+                        router.push(`/webinars/${webinar.slug}`);
+                      }
+                    }}
                     className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/80 ${isCompleted ? "opacity-75" : ""}`}
                   >
                     {/* Thumbnail */}
@@ -417,12 +437,16 @@ export default function WebinarPage() {
                       <div className="mt-auto flex gap-2">
                         <Link
                           href={`/admin/webinar/${webinar.id}`}
+                          onClick={(event) => event.stopPropagation()}
                           className="flex flex-1 items-center justify-center rounded-xl bg-linear-to-br from-mist-900 to-mist-700 py-2.5 text-xs font-bold text-white transition hover:bg-[#1a3070]"
                         >
                           Manage Content
                         </Link>
                         <button
-                          onClick={() => openEdit(webinar)}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openEdit(webinar);
+                          }}
                           className="flex items-center justify-center rounded-xl border border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 px-3 py-2.5 text-slate-600 transition hover:bg-slate-100 hover:border-slate-300"
                         >
                           <Edit className="h-3.5 w-3.5" />

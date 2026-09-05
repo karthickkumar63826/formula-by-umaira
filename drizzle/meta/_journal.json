@@ -15,6 +15,13 @@
       "when": 1788247609057,
       "tag": "0001_previous_mordo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1788502206710,
+      "tag": "0002_sleepy_warbound",
+      "breakpoints": true
     }
   ]
 }
