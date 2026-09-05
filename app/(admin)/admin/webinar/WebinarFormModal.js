@@ -15,6 +15,7 @@ import {
   Search,
   ChevronDown,
 } from "lucide-react";
+import ThemeSelector from "@/components/admin/ThemeSelector";
 
 const inputCls =
   "w-full h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400/20 transition";
@@ -334,6 +335,13 @@ export default function WebinarFormModal({
                 </Field>
               </div>
             </div>
+
+            <ThemeSelector
+              value={form.theme}
+              onChange={(theme) =>
+                onChange({ target: { name: "theme", value: theme } })
+              }
+            />
 
             {/* ── SEO ── */}
             <div className="space-y-4">
