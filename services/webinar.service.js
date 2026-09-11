@@ -363,7 +363,7 @@ export async function removeWebinar(id) {
 }
 
 export async function updateWebinarSection(webinarId, section, sectionData) {
-  if (!WEBINAR_SECTIONS.includes(section)) {
+  if (section !== "visibility" && !WEBINAR_SECTIONS.includes(section)) {
     throw new Error(`Invalid webinar section: ${section}`);
   }
 

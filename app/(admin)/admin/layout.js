@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Bell,
   CalendarDays,
   ChevronDown,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   Sparkles,
   Video,
 } from "lucide-react";
@@ -48,9 +50,21 @@ function NavItems({ mobile = false }) {
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
   const currentPage =
     menus.find((menu) => isMenuActive(pathname, menu.href))?.label ??
     "Webinar editor";
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/admin");
+      router.refresh();
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#f4f6fb] text-slate-900 lg:flex">
@@ -98,6 +112,17 @@ export default function AdminLayout({ children }) {
               </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">
+              {loggingOut ? "Logging out..." : "Logout"}
+            </span>
+          </button>
         </header>
         <main className="min-h-[calc(100vh-4rem)] pb-24 lg:pb-0">
           {children}

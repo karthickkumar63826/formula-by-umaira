@@ -4,6 +4,8 @@ import {
   findRegistrations,
   findRegistrationsByWebinarId,
   findRegistrationByWebinarAndWhatsapp,
+  findActiveRegistrationByWebinarAndWhatsapp,
+  countConfirmedRegistrationsByWebinarId,
   updateRegistration,
   deleteRegistration,
 } from "@/repositories/register.repository";
@@ -15,6 +17,7 @@ import {
 
 export async function registerForWebinar(slug, data) {
   const webinar = await findWebinarBySlug(slug);
+  const isFreeWebinar = Number(webinar?.price ?? 0) <= 0;
 
   if (!webinar) {
     throw new Error("Webinar not found");
@@ -59,25 +62,35 @@ export async function registerForWebinar(slug, data) {
     throw new Error("Goals must be an array");
   }
 
-  const existingRegistration = await findRegistrationByWebinarAndWhatsapp(
+  const existingRegistration = await findActiveRegistrationByWebinarAndWhatsapp(
     webinar.id,
     whatsappNumber,
   );
 
   if (existingRegistration) {
-    throw new Error(
-      "This WhatsApp number is already registered for this webinar",
-    );
+    if (existingRegistration.status === "CONFIRMED") {
+      throw new Error(
+        "This WhatsApp number is already registered for this webinar",
+      );
+    }
+
+    if (existingRegistration.status === "PENDING") {
+      if (isFreeWebinar) {
+        return await updateRegistration(existingRegistration.id, {
+          status: "CONFIRMED",
+        });
+      }
+
+      return existingRegistration;
+    }
   }
 
   if (webinar.seatLimit !== null) {
-    const registrations = await findRegistrationsByWebinarId(webinar.id);
-
-    const activeRegistrations = registrations.filter(
-      (registration) => registration.status !== "CANCELLED",
+    const confirmedRegistrations = await countConfirmedRegistrationsByWebinarId(
+      webinar.id,
     );
 
-    if (activeRegistrations.length >= webinar.seatLimit) {
+    if (confirmedRegistrations >= webinar.seatLimit) {
       throw new Error("No seats are available for this webinar");
     }
   }
@@ -94,7 +107,15 @@ export async function registerForWebinar(slug, data) {
     goals: data.goals ?? null,
   };
 
-  return await createRegistration(registrationData);
+  const registration = await createRegistration(registrationData);
+
+  if (isFreeWebinar) {
+    return await updateRegistration(registration.id, {
+      status: "CONFIRMED",
+    });
+  }
+
+  return registration;
 }
 
 export async function getRegistrations(filters = {}) {

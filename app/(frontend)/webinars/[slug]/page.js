@@ -13,6 +13,17 @@ import FounderSection from "./sections/founder/FounderSection";
 import FooterCtaSection from "./sections/footerCta/FooterCtaSection";
 import FaqSection from "./sections/faq/FaqSection";
 import StickyRegisterBar from "@/components/StickyRegisterBar";
+import WebinarNavbar from "@/components/WebinarNavbar";
+
+function hasSectionContent(section) {
+  return section && Object.keys(section).length > 0;
+}
+
+function shouldDisplaySection(sectionKey, section, visibility) {
+  return Array.isArray(visibility)
+    ? visibility.includes(sectionKey)
+    : hasSectionContent(section);
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -75,6 +86,7 @@ export default async function WebinarPage({ params }) {
     founder = {},
     footerCta = {},
     faq = {},
+    visibility,
   } = content;
 
   const webinarMeta = {
@@ -93,32 +105,51 @@ export default async function WebinarPage({ params }) {
       className="landing-shell min-h-screen overflow-x-hidden bg-[var(--webinar-background)] text-[var(--webinar-text)]"
       style={themeVariables}
     >
-      <nav className="sticky top-0 z-20 bg-[var(--webinar-surface)] shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8 lg:px-10">
-          <a
-            href="#top"
-            className="flex items-center"
-            aria-label="Formula by Umaira"
-          >
-            <img
-              src="/siteimages/fbuimagelogo.png"
-              alt="Formula by Umaira Logo"
-              className="h-12 w-auto object-contain"
-            />
-          </a>
-        </div>
-      </nav>
-      <HeroSection data={hero} webinar={webinarMeta} />
-      <WhySection data={why} />
-      <StorySection data={story} />
-      <WebinarDifferenceSection data={webinarDifference} />
-      <TargetAudienceSection data={targetAudience} />
-      <CurriculumSection data={curriculum} />
-      <AudienceFitSection data={audienceFit} />
-      <FounderSection data={founder} />
-      <FaqSection data={faq} />
-      <FooterCtaSection data={footerCta} webinar={webinarMeta} />
-      <StickyRegisterBar price={webinar.price} currency={webinar.currency} />
+      <WebinarNavbar webinar={webinarMeta} themeVariables={themeVariables} />
+      {shouldDisplaySection("hero", hero, visibility) && (
+        <HeroSection data={hero} webinar={webinarMeta} />
+      )}
+      {shouldDisplaySection("why", why, visibility) && (
+        <WhySection data={why} />
+      )}
+      {shouldDisplaySection("story", story, visibility) && (
+        <StorySection data={story} />
+      )}
+      {shouldDisplaySection(
+        "webinarDifference",
+        webinarDifference,
+        visibility,
+      ) && <WebinarDifferenceSection data={webinarDifference} />}
+      {shouldDisplaySection("targetAudience", targetAudience, visibility) && (
+        <TargetAudienceSection data={targetAudience} />
+      )}
+      {shouldDisplaySection("curriculum", curriculum, visibility) && (
+        <CurriculumSection data={curriculum} />
+      )}
+      {shouldDisplaySection("audienceFit", audienceFit, visibility) && (
+        <AudienceFitSection data={audienceFit} />
+      )}
+      {shouldDisplaySection("founder", founder, visibility) && (
+        <FounderSection data={founder} />
+      )}
+      {shouldDisplaySection("faq", faq, visibility) && (
+        <FaqSection data={faq} />
+      )}
+      {shouldDisplaySection("footerCta", footerCta, visibility) && (
+        <FooterCtaSection
+          data={footerCta}
+          webinar={webinarMeta}
+          themeVariables={themeVariables}
+        />
+      )}
+      <StickyRegisterBar
+        slug={webinar.slug}
+        price={webinar.price}
+        currency={webinar.currency}
+        themeVariables={themeVariables}
+        whatsappCommunityLink={webinar.whatsappCommunityLink}
+        startAt={webinar.startAt}
+      />
     </main>
   );
 }

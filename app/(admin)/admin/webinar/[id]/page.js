@@ -57,6 +57,7 @@ export default function WebinarDetailPage() {
   const [activeSection, setActiveSection] = useState("hero");
   const [saving, setSaving] = useState(false);
   const [sectionContent, setSectionContent] = useState({});
+  const [visibleSections, setVisibleSections] = useState([]);
 
   useEffect(() => {
     fetchWebinar();
@@ -78,6 +79,16 @@ export default function WebinarDetailPage() {
       }
       setWebinar(webinarData);
       setSectionContent(webinarData.content || {});
+      const configuredVisibility = webinarData.content?.visibility;
+      setVisibleSections(
+        Array.isArray(configuredVisibility)
+          ? configuredVisibility
+          : SECTIONS.filter(
+              ({ key }) =>
+                webinarData.content?.[key] &&
+                Object.keys(webinarData.content[key]).length > 0,
+            ).map(({ key }) => key),
+      );
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -109,10 +120,16 @@ export default function WebinarDetailPage() {
     }
   }
 
-  const filledCount = SECTIONS.filter(
-    ({ key }) =>
-      !!sectionContent[key] && Object.keys(sectionContent[key]).length > 0,
-  ).length;
+  async function handleVisibilityChange(sectionKey, checked) {
+    const nextVisibleSections = checked
+      ? [...new Set([...visibleSections, sectionKey])]
+      : visibleSections.filter((key) => key !== sectionKey);
+
+    setVisibleSections(nextVisibleSections);
+    await handleSaveSection("visibility", nextVisibleSections);
+  }
+
+  const filledCount = visibleSections.length;
 
   const ActiveComponent = SECTION_COMPONENTS[activeSection];
   const activeLabel = SECTIONS.find((s) => s.key === activeSection)?.label;
@@ -185,9 +202,7 @@ export default function WebinarDetailPage() {
             </div>
             <nav className="flex-1 space-y-0.5 overflow-y-auto p-1 sm:p-2">
               {SECTIONS.map(({ key, label }, index) => {
-                const filled =
-                  !!sectionContent[key] &&
-                  Object.keys(sectionContent[key]).length > 0;
+                const visible = visibleSections.includes(key);
                 const isActive = activeSection === key;
                 return (
                   <button
@@ -211,11 +226,27 @@ export default function WebinarDetailPage() {
                     <span className="hidden flex-1 truncate sm:block">
                       {label}
                     </span>
-                    {filled && (
-                      <CheckCircle2
-                        className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-amber-400" : "text-emerald-500"}`}
+                    <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={(event) =>
+                          handleVisibilityChange(key, event.target.checked)
+                        }
+                        onClick={(event) => event.stopPropagation()}
+                        aria-label={`Display ${label} section`}
+                        className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                       />
-                    )}
+                      <CheckCircle2
+                        className={`h-4 w-4 transition-colors ${
+                          visible
+                            ? "text-emerald-500"
+                            : isActive
+                              ? "text-white/40"
+                              : "text-slate-300"
+                        }`}
+                      />
+                    </span>
                   </button>
                 );
               })}

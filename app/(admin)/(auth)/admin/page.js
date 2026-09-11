@@ -53,7 +53,7 @@ export default function AdminLoginPage() {
       ====================================================== */}
       <div className="hidden lg:block lg:w-1/2 relative overflow-hidden">
         <img
-          src="/siteimages/fbuimage.jpeg"
+          src="/siteimages/fbuimage.webp"
           alt="Admin Dashboard"
           className="absolute inset-0 w-full h-full object-cover"
         />
