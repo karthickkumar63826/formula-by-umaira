@@ -111,6 +111,43 @@ export async function findRegistrationByWebinarAndWhatsapp(
   return registration ?? null;
 }
 
+export async function findActiveRegistrationByWebinarAndWhatsapp(
+  webinarId,
+  whatsappNumber,
+) {
+  const [registration] = await db
+    .select()
+    .from(registrations)
+    .where(
+      and(
+        eq(registrations.webinarId, webinarId),
+        eq(registrations.whatsappNumber, whatsappNumber),
+        or(
+          eq(registrations.status, "PENDING"),
+          eq(registrations.status, "CONFIRMED"),
+        ),
+      ),
+    );
+
+  return registration ?? null;
+}
+
+export async function countConfirmedRegistrationsByWebinarId(webinarId) {
+  const [result] = await db
+    .select({
+      total: count(),
+    })
+    .from(registrations)
+    .where(
+      and(
+        eq(registrations.webinarId, webinarId),
+        eq(registrations.status, "CONFIRMED"),
+      ),
+    );
+
+  return result?.total ?? 0;
+}
+
 export async function updateRegistration(id, data) {
   await db.update(registrations).set(data).where(eq(registrations.id, id));
 

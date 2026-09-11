@@ -79,7 +79,7 @@ export default function HeroAnimatedContent({
             <Sparkles className="h-3.5 w-3.5 text-[var(--webinar-secondary)]" />
           </span>
 
-          <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[var(--webinar-secondary)]">
+          <span className="text-[9px]  font-bold uppercase tracking-[0.24em] text-[var(--webinar-secondary)]">
             {tagline || "Online Masterclass"}
           </span>
         </div>
@@ -93,21 +93,9 @@ export default function HeroAnimatedContent({
         </div>
       </motion.div>
 
-      {/* =====================================================
-          MAIN HERO
-      ===================================================== */}
-
       <div className="relative pt-10 sm:pt-12 ">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
-          {/* =====================================================
-              LEFT CONTENT
-          ===================================================== */}
-
           <div className="relative z-10 lg:col-span-8">
-            {/* SMALL EYEBROW */}
-
-            {/* HEADLINE */}
-
             {headline && (
               <motion.h1
                 variants={fadeUp}
@@ -116,8 +104,6 @@ export default function HeroAnimatedContent({
                 {headline}
               </motion.h1>
             )}
-
-            {/* CONTENT AREA */}
 
             <motion.div variants={fadeUp} className="mt-8 max-w-2xl">
               {subheadline && (

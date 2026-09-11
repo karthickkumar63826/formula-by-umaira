@@ -1,6 +1,11 @@
-import { ArrowUpRight, Check, Sparkles } from "lucide-react";
+"use client";
 
-export default function FooterCtaSection({ data, webinar }) {
+import { useState } from "react";
+import { ArrowUpRight, Check, Sparkles } from "lucide-react";
+import RegistrationModal from "../../../../../../components/RegistrationModal";
+
+export default function FooterCtaSection({ data, webinar, themeVariables }) {
+  const [modalOpen, setModalOpen] = useState(false);
   const {
     headline,
     paragraphs = [],
@@ -79,7 +84,7 @@ export default function FooterCtaSection({ data, webinar }) {
             {validBenefits.length > 0 && (
               <div className="mt-8 max-w-2xl border-t border-white/15 pt-6">
                 <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-white/50">
-                  What You'll Get
+                  What You&apos;ll Get
                 </span>
 
                 <div className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -163,6 +168,15 @@ export default function FooterCtaSection({ data, webinar }) {
                   </div>
                 )}
 
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  className="mt-5 flex w-full items-center justify-center gap-2 bg-[var(--webinar-primary)] px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  {cta.text || "Register Now"}
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+
                 {/* FOOTER */}
 
                 <div className="mt-5 flex items-center justify-between border-t border-[var(--webinar-border)] pt-4">
@@ -177,6 +191,17 @@ export default function FooterCtaSection({ data, webinar }) {
           </div>
         </div>
       </div>
+
+      {modalOpen && (
+        <RegistrationModal
+          slug={webinar.slug}
+          themeVariables={themeVariables}
+          onClose={() => setModalOpen(false)}
+          price={webinar.price}
+          whatsappCommunityLink={webinar.whatsappCommunityLink}
+          startAt={webinar.startAt}
+        />
+      )}
     </section>
   );
 }

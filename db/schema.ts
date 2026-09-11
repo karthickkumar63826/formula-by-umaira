@@ -158,3 +158,66 @@ export const registrations = mysqlTable(
     index("registrations_status_idx").on(table.status),
   ],
 );
+
+export const payments = mysqlTable(
+  "payments",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    registrationId: char("registration_id", {
+      length: 36,
+    })
+      .notNull()
+      .references(() => registrations.id, {
+        onDelete: "cascade",
+      }),
+
+    merchantOrderId: varchar("merchant_order_id", {
+      length: 100,
+    })
+      .notNull()
+      .unique(),
+
+    phonePeOrderId: varchar("phonepe_order_id", {
+      length: 100,
+    }),
+
+    amount: decimal({
+      precision: 10,
+      scale: 2,
+    }).notNull(),
+
+    currency: varchar({
+      length: 3,
+    })
+      .default("INR")
+      .notNull(),
+
+    status: mysqlEnum("status", [
+      "PENDING",
+      "SUCCESS",
+      "FAILED",
+      "CANCELLED",
+      "REFUNDED",
+    ])
+      .default("PENDING")
+      .notNull(),
+
+    paymentResponse: json("payment_response"),
+
+    paidAt: timestamp("paid_at"),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("payments_registration_id_idx").on(table.registrationId),
+
+    index("payments_status_idx").on(table.status),
+
+    index("payments_phonepe_order_id_idx").on(table.phonePeOrderId),
+  ],
+);
