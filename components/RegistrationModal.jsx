@@ -295,7 +295,6 @@ export default function RegistrationModal({
           max-w-[500px]
           flex-col
           overflow-hidden
-          rounded-[18px]
           border
           border-[var(--webinar-border)]
           bg-[var(--webinar-surface)]

@@ -6,7 +6,7 @@ import HeroSection from "./sections/Hero/HeroSection";
 import WhySection from "./sections/why/WhySection";
 import StorySection from "./sections/story/StorySection";
 import WebinarDifferenceSection from "./sections/difference/WebinarDifferenceSection";
-import TargetAudienceSection from "./sections/targetAudience/TargetAudienceSection";
+// import TargetAudienceSection from "./sections/targetAudience/TargetAudienceSection";
 import CurriculumSection from "./sections/curriculam/CurriculumSection";
 import AudienceFitSection from "./sections/audienceFit/AudienceFitSection";
 import FounderSection from "./sections/founder/FounderSection";
@@ -120,9 +120,9 @@ export default async function WebinarPage({ params }) {
         webinarDifference,
         visibility,
       ) && <WebinarDifferenceSection data={webinarDifference} />}
-      {shouldDisplaySection("targetAudience", targetAudience, visibility) && (
+      {/* {shouldDisplaySection("targetAudience", targetAudience, visibility) && (
         <TargetAudienceSection data={targetAudience} />
-      )}
+      )} */}
       {shouldDisplaySection("curriculum", curriculum, visibility) && (
         <CurriculumSection data={curriculum} />
       )}
