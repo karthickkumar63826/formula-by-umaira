@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function PaymentReturnPage() {
+function PaymentReturnContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
 
@@ -115,5 +115,35 @@ export default function PaymentReturnPage() {
         ) : null}
       </div>
     </main>
+  );
+}
+
+function PaymentReturnFallback() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10 text-white">
+      <div className="w-full max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl shadow-slate-950/50">
+        <div className="mb-5 flex items-center justify-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/20 text-2xl font-bold text-amber-400">
+            •
+          </div>
+        </div>
+
+        <h1 className="text-center text-2xl font-semibold">
+          Checking payment
+        </h1>
+
+        <p className="mt-4 text-center text-sm leading-relaxed text-slate-300">
+          Checking your payment status...
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export default function PaymentReturnPage() {
+  return (
+    <Suspense fallback={<PaymentReturnFallback />}>
+      <PaymentReturnContent />
+    </Suspense>
   );
 }
