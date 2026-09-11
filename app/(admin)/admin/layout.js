@@ -17,7 +17,7 @@ import {
 const menus = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Webinars", href: "/admin/webinar", icon: Video },
-  { label: "Students", href: "/admin/students", icon: GraduationCap },
+  { label: "Learners", href: "/admin/learners", icon: GraduationCap },
 ];
 
 function isMenuActive(pathname, href) {

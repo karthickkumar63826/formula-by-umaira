@@ -89,6 +89,7 @@ export default function HeroSection({ data, webinar }) {
           />
         </div>
       </div>
+      <WebinarTicker webinar={webinar} />
     </section>
   );
 }

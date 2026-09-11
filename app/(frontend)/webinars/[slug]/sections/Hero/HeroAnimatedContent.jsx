@@ -99,7 +99,7 @@ export default function HeroAnimatedContent({
             {headline && (
               <motion.h1
                 variants={fadeUp}
-                className="mt-6 max-w-4xl text-[2.55rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[var(--webinar-text)] sm:text-4xl "
+                className="mt-6 max-w-4xl text-[2rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[var(--webinar-text)] sm:text-3xl lg:text-4xl"
               >
                 {headline}
               </motion.h1>
@@ -115,9 +115,7 @@ export default function HeroAnimatedContent({
               {/* EMOTIONAL QUOTE */}
 
               {emotionalText && (
-                <div className="relative mt-8 pl-5">
-                  <span className="absolute bottom-0 left-0 top-0 w-[2px] bg-[var(--webinar-secondary)]" />
-
+                <div className="relative mt-2">
                   <p className="max-w-xl text-sm leading-[1.8] text-[var(--webinar-text)] sm:text-[15px]">
                     {emotionalText}
                   </p>
@@ -129,10 +127,15 @@ export default function HeroAnimatedContent({
                 META INFORMATION
             ===================================================== */}
 
-            <motion.div variants={fadeUp} className="relative mt-10">
-              {/* INFORMATION BAR */}
-
-              <div className="relative overflow-hidden ">
+            <motion.div variants={fadeUp} className="relative mt-8 sm:mt-10">
+              <div
+                className="overflow-hidden rounded-2xl border backdrop-blur-sm"
+                style={{
+                  borderColor: "var(--webinar-border)",
+                  background:
+                    "color-mix(in srgb, var(--webinar-surface) 92%, transparent)",
+                }}
+              >
                 <div className="flex flex-col sm:flex-row">
                   {formattedDate && (
                     <>
@@ -142,7 +145,12 @@ export default function HeroAnimatedContent({
                         value={formattedDate}
                       />
 
-                      <div className="mx-5 h-px bg-[var(--webinar-border)] sm:mx-0 sm:my-5 sm:h-auto sm:w-px" />
+                      <div
+                        className="mx-4 h-px sm:mx-0 sm:my-4 sm:h-auto sm:w-px"
+                        style={{
+                          background: "var(--webinar-border)",
+                        }}
+                      />
                     </>
                   )}
 
@@ -154,12 +162,17 @@ export default function HeroAnimatedContent({
                         value={`${webinar.durationMinutes} Minutes`}
                       />
 
-                      <div className="mx-5 h-px bg-[var(--webinar-border)] sm:mx-0 sm:my-5 sm:h-auto sm:w-px" />
+                      <div
+                        className="mx-4 h-px sm:mx-0 sm:my-4 sm:h-auto sm:w-px"
+                        style={{
+                          background: "var(--webinar-border)",
+                        }}
+                      />
                     </>
                   )}
 
                   <HeroMeta
-                    icon={"₹"}
+                    icon="₹"
                     label="Investment"
                     value={price}
                     featured
@@ -289,25 +302,63 @@ export default function HeroAnimatedContent({
 ===================================================== */
 function HeroMeta({ icon, label, value, featured = false }) {
   return (
-    <div className="relative flex flex-1 items-center gap-4 px-5 py-5 sm:px-2 sm:py-6">
-      {icon && (
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-            featured
-              ? "bg-[var(--webinar-accent)] text-[var(--webinar-primary)]"
-              : "bg-[var(--webinar-secondary)]/10 text-[var(--webinar-secondary)]"
-          }`}
-        >
-          {icon}
-        </div>
-      )}
+    <div
+      className={`group relative flex flex-1 items-center gap-3.5 px-4 py-4 transition-all duration-300 sm:px-5 ${
+        featured
+          ? "bg-[var(--webinar-primary)]/[0.035]"
+          : "hover:bg-[var(--webinar-primary)]/[0.02]"
+      }`}
+    >
+      {/* Accent indicator */}
+      <span
+        className={`absolute bottom-0 left-0 h-[2px] transition-all duration-300 ${
+          featured ? "w-10" : "w-0 group-hover:w-6"
+        }`}
+        style={{
+          background:
+            "linear-gradient(90deg, var(--webinar-secondary), var(--webinar-accent))",
+        }}
+      />
 
-      <div>
-        <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--webinar-muted-text)]">
+      {/* Icon */}
+      <div
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+        style={{
+          borderColor: featured
+            ? "color-mix(in srgb, var(--webinar-secondary) 35%, var(--webinar-border))"
+            : "var(--webinar-border)",
+          background: featured
+            ? "color-mix(in srgb, var(--webinar-secondary) 7%, transparent)"
+            : "transparent",
+          color: featured
+            ? "var(--webinar-secondary)"
+            : "var(--webinar-muted-text)",
+        }}
+      >
+        {typeof icon === "string" ? (
+          <span className="text-sm font-semibold">{icon}</span>
+        ) : (
+          icon
+        )}
+      </div>
+
+      {/* Text */}
+      <div className="min-w-0">
+        <span
+          className="block text-[8px] font-bold uppercase tracking-[0.22em]"
+          style={{
+            color: "var(--webinar-muted-text)",
+          }}
+        >
           {label}
         </span>
 
-        <p className="mt-1.5 text-[15px] font-semibold leading-tight text-[var(--webinar-text)] sm:text-base">
+        <p
+          className="mt-1 text-[14px] font-semibold leading-none tracking-[-0.015em] sm:text-[15px]"
+          style={{
+            color: featured ? "var(--webinar-primary)" : "var(--webinar-text)",
+          }}
+        >
           {value}
         </p>
       </div>

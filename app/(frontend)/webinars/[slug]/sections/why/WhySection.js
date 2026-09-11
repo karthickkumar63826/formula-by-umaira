@@ -1,53 +1,23 @@
 import WhyAnimatedContent from "./WhyAnimatedContent";
 
 export default function WhySection({ data }) {
-  const { headline, intro = [], problem = {} } = data;
+  const { headline, intro = [] } = data || {};
 
   if (!headline && !intro.length) return null;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[var(--webinar-surface-alt)] px-4 py-16 sm:py-20 lg:py-24">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background: `
-            linear-gradient(
-              135deg,
-              var(--webinar-surface-alt) 0%,
-              var(--webinar-surface) 42%,
-              var(--webinar-surface-alt) 100%
-            ),
-            linear-gradient(
-              110deg,
-              transparent 0%,
-              color-mix(in srgb, var(--webinar-accent) 12%, transparent) 45%,
-              transparent 75%
-            )
-          `,
-        }}
-      />
+    <section className="relative isolate overflow-hidden  px-4 py-20 bg-white">
+      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 select-none whitespace-nowrap">
+        <span className="block text-[4.5rem] font-bold uppercase leading-none tracking-[-0.07em] text-[var(--webinar-primary)] opacity-[0.035] sm:text-[7rem] lg:text-[10rem]">
+          WHY
+        </span>
+      </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-[2px] w-full"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, var(--webinar-secondary), var(--webinar-accent), transparent)",
-          opacity: 0.55,
-        }}
-      />
+      <div className="relative mx-auto max-w-6xl">
+        <WhyAnimatedContent headline={headline} intro={intro} />
+      </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-[20%] top-[10%] h-[500px] w-[70%] -rotate-12"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, var(--webinar-accent), transparent)",
-          opacity: 0.035,
-        }}
-      />
-
+      {/* Bottom border */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 h-px w-full"
@@ -56,14 +26,6 @@ export default function WhySection({ data }) {
             "linear-gradient(90deg, transparent, var(--webinar-border), transparent)",
         }}
       />
-
-      <div className="relative mx-auto max-w-6xl">
-        <WhyAnimatedContent
-          headline={headline}
-          intro={intro}
-          problem={problem}
-        />
-      </div>
     </section>
   );
 }

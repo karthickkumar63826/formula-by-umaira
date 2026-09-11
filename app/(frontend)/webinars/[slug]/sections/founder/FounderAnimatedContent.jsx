@@ -283,9 +283,8 @@ export default function FounderAnimatedContent({
                   background: `
         linear-gradient(
           135deg,
-          var(--webinar-primary) 0%,
-          color-mix(in srgb, var(--webinar-primary) 88%, var(--webinar-secondary)) 55%,
-          var(--webinar-secondary) 140%
+          color-mix(in srgb, var(--webinar-primary) 60%, var(--webinar-secondary)) 30%,
+          var(--webinar-secondary) 120%
         )
       `,
                 }}

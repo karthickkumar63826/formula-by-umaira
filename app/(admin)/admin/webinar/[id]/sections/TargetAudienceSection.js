@@ -1,8 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
-import SectionWrapper from "./SectionWrapper";
-import { Field } from "./HeroSection";
-import { ArrayField } from "./WhySection";
+import SectionWrapper from "@/components/admin/SectionWrapper";
+import { Field } from "@/components/admin/Field";
+import { ArrayField } from "@/components/admin/ArrayField";
 
 const DEFAULT = { headline: "", items: [""], paragraphs: [""] };
 

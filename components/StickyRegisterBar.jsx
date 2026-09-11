@@ -131,13 +131,11 @@ export default function StickyRegisterBar({
         <div className="mx-auto max-w-4xl">
           {/* GRADIENT BAR */}
 
-          <div className="relative overflow-hidden rounded-[20px] bg-gradient-to-r from-[var(--webinar-primary)] via-[var(--webinar-secondary)] to-[var(--webinar-accent)] shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
+          <div className="relative overflow-hidden rounded-lg  bg-linear-360 from-[var(--webinar-primary)] to-[var(--webinar-secondary)] shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
+            {" "}
             {/* SUBTLE LIGHT */}
-
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/[0.03] via-white/[0.10] to-transparent" />
-
             {/* CONTENT */}
-
             <div className="relative flex items-center justify-between gap-3 px-3 py-3 sm:gap-5 sm:px-5 sm:py-4">
               {/* =================================================
                   COUNTDOWN
@@ -145,7 +143,7 @@ export default function StickyRegisterBar({
 
               <div className="flex min-w-0 flex-1 items-center">
                 {countdown?.isLive ? (
-                  <div className="flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-md sm:px-4">
+                  <div className="flex items-center gap-2.5 rounded-sm bg-white/10 px-3 py-2 backdrop-blur-md sm:px-4">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="absolute inset-0 animate-ping rounded-full bg-white/70" />
 
