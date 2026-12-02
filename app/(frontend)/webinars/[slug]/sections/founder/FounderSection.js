@@ -19,7 +19,7 @@ export default function FounderSection({ data }) {
   if (!headline && !intro && !image?.imageUrl) return null;
 
   return (
-    <section className="relative overflow-hidden bg-[var(--webinar-surface)] px-4 py-14 sm:py-16 lg:py-20">
+    <section className="scroll-mt-32 relative isolate overflow-hidden border-y border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-4 py-16 sm:py-20 lg:py-28">
       {/* BACKGROUND TEXT */}
 
       <div

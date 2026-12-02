@@ -10,47 +10,45 @@ import {
   Users,
   DollarSign,
   CalendarDays,
-  Clock3,
-  MessageCircle,
   Search,
   ChevronDown,
+  FileText,
+  Globe2,
+  Clock3,
 } from "lucide-react";
-import ThemeSelector from "@/components/admin/ThemeSelector";
 
 const inputCls =
-  "w-full h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400/20 transition";
+  "h-11 w-full rounded-lg border border-[#e2e5df] bg-white px-3.5 text-[13px] text-[#26332c] placeholder:text-[#a4aaa2] outline-none transition-all duration-200 focus:border-[#718675] focus:ring-2 focus:ring-[#718675]/10";
 
 const selectCls =
-  "w-full h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400/20 transition appearance-none cursor-pointer";
+  "h-11 w-full appearance-none rounded-lg border border-[#e2e5df] bg-white px-3.5 pr-10 text-[13px] text-[#26332c] outline-none transition-all focus:border-[#718675] focus:ring-2 focus:ring-[#718675]/10";
 
 function Field({ label, hint, children }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <label className="text-sm font-semibold text-slate-500">{label}</label>
-        {hint && <span className="text-xs text-slate-400">{hint}</span>}
+    <div className="min-w-0 space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-[12px] font-semibold text-[#515b52]">
+          {label}
+        </label>
+        {hint && <span className="text-[10px] text-[#9a9f97]">{hint}</span>}
       </div>
       {children}
     </div>
   );
 }
 
-function SectionHeading({
-  icon: Icon,
-  title,
-  color = "text-indigo-500",
-  bg = "bg-indigo-50",
-}) {
+function SectionHeading({ icon: Icon, title, description }) {
   return (
-    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-      <span
-        className={`flex h-7 w-7 items-center justify-center rounded-lg ${bg}`}
-      >
-        <Icon className={`h-3.5 w-3.5 ${color}`} />
-      </span>
-      <p className="text-xs font-bold uppercase tracking-widest text-slate-700">
-        {title}
-      </p>
+    <div className="mb-5 flex items-start gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#edf1eb] text-[#536c58]">
+        <Icon size={17} strokeWidth={1.7} />
+      </div>
+      <div>
+        <h3 className="text-[13px] font-bold text-[#26332c]">{title}</h3>
+        {description && (
+          <p className="mt-0.5 text-[11px] text-[#969d94]">{description}</p>
+        )}
+      </div>
     </div>
   );
 }
@@ -59,8 +57,21 @@ function SelectWrapper({ children }) {
   return (
     <div className="relative">
       {children}
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <ChevronDown
+        size={15}
+        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#929a91]"
+      />
     </div>
+  );
+}
+
+function FormSection({ children, className = "" }) {
+  return (
+    <section
+      className={`min-w-0 rounded-xl border border-[#e9ebe6] bg-white p-5 sm:p-6 ${className}`}
+    >
+      {children}
+    </section>
   );
 }
 
@@ -76,82 +87,96 @@ export default function WebinarFormModal({
   onImageRemove,
 }) {
   return (
-    <div className="fixed inset-0 z-[999] flex items-end justify-center sm:items-center p-0 sm:p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Sheet */}
-      <div className="relative flex flex-col w-full max-w-7xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl bg-white shadow-2xl overflow-hidden m-auto">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-blue-950/50 p-0 backdrop-blur-[3px] sm:p-5 lg:p-8">
+      {/* Modal */}
+      <div className="relative flex h-full max-h-full w-full flex-col overflow-hidden bg-gray-50 shadow-2xl sm:h-auto sm:max-h-[92vh]  sm:rounded-2xl">
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between bg-linear-to-r from-blue-950 to-indigo-950 px-6 py-5">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#e9ebe6] bg-white px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 border border-white/15">
-              <CalendarDays className="h-4 w-4 text-white" />
-            </span>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-950 text-white">
+              <CalendarDays size={19} strokeWidth={1.7} />
+            </div>
+
             <div>
-              <h2 className="text-base font-bold text-white leading-tight">
-                {editingWebinar ? "Edit Webinar" : "Create New Webinar"}
+              <h2 className="text-[16px] font-bold tracking-tight text-[#26332c]">
+                {editingWebinar ? "Edit webinar" : "Create webinar"}
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="mt-0.5 text-[11px] text-[#929990]">
                 {editingWebinar
-                  ? "Update the webinar details below"
-                  : "Fill in the details to schedule a webinar"}
+                  ? "Manage and update your webinar information"
+                  : "Configure your webinar details and publish it"}
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white transition"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto">
-          <form id="webinar-form" onSubmit={onSubmit} className="p-6 space-y-7">
-            {/* ── THUMBNAIL ── */}
-            <div className="flex flex-col lg:flex-row gap-4">
-              <div className="space-y-3 flex-1">
-                <SectionHeading icon={ImageIcon} title="Thumbnail" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#e9ebe6] text-[#737c73] transition hover:bg-[#f3f5f1] hover:text-[#26332c]"
+          >
+            <X size={17} />
+          </button>
+        </header>
+
+        {/* Form Body */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <form
+            id="webinar-form"
+            onSubmit={onSubmit}
+            className=" space-y-5 p-4 sm:p-6 lg:p-7"
+          >
+            {/* Thumbnail + Basic Info */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.85fr_1.5fr]">
+              <FormSection>
+                <SectionHeading
+                  icon={ImageIcon}
+                  title="Cover image"
+                  description="Upload your webinar thumbnail"
+                />
+
                 {imagePreview ? (
-                  <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+                  <div className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#e6e9e3] bg-[#f1f2ed]">
                     <img
                       src={imagePreview}
-                      alt="Preview"
+                      alt="Webinar thumbnail preview"
                       className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                    <button
-                      type="button"
-                      onClick={onImageRemove}
-                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-600 transition"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                      Thumbnail uploaded
-                    </span>
+
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/65 to-transparent p-3 pt-10">
+                      <span className="text-[11px] font-medium text-white">
+                        Thumbnail uploaded
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onImageRemove}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white backdrop-blur-md transition hover:bg-red-500"
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <label
                     htmlFor="webinar-image"
-                    className="group flex h-48 w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition hover:border-indigo-400 hover:bg-indigo-50/50"
+                    className="group flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#cbd3c8] bg-[#f8faf6] px-4 text-center transition hover:border-[#718675] hover:bg-[#f1f5ef]"
                   >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 group-hover:bg-indigo-100 transition">
-                      <Upload className="h-5 w-5 text-slate-400 group-hover:text-indigo-500 transition" />
+                    <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eaf0e8] text-[#617a65] transition group-hover:scale-105">
+                      <Upload size={21} />
                     </span>
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-slate-600 group-hover:text-indigo-600 transition">
-                        Click to upload thumbnail
-                      </p>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        WEBP only · Max 1MB
-                      </p>
-                    </div>
+
+                    <span className="text-[12px] font-semibold text-[#34483a]">
+                      Upload thumbnail
+                    </span>
+
+                    <span className="mt-1 text-[10px] text-[#969d94]">
+                      Click to browse your files
+                    </span>
+
+                    <span className="mt-4 rounded-md bg-white px-2.5 py-1 text-[9px] font-medium text-[#899188]">
+                      WEBP · MAX 1MB
+                    </span>
+
                     <input
                       id="webinar-image"
                       type="file"
@@ -161,13 +186,17 @@ export default function WebinarFormModal({
                     />
                   </label>
                 )}
-              </div>
+              </FormSection>
 
-              {/* ── BASIC INFO ── */}
-              <div className="space-y-4 flex-1">
-                <SectionHeading icon={Type} title="Basic Info" />
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Field label="Title">
+              <FormSection>
+                <SectionHeading
+                  icon={Type}
+                  title="Basic information"
+                  description="Give your webinar its identity"
+                />
+
+                <div className="space-y-4">
+                  <Field label="Webinar title">
                     <input
                       name="title"
                       type="text"
@@ -178,9 +207,13 @@ export default function WebinarFormModal({
                       className={inputCls}
                     />
                   </Field>
-                  <Field label="Slug" hint="Auto-generated">
+
+                  <Field label="URL slug" hint="Auto-generated">
                     <div className="relative">
-                      <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <Link2
+                        size={15}
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a0a79e]"
+                      />
                       <input
                         name="slug"
                         type="text"
@@ -188,56 +221,61 @@ export default function WebinarFormModal({
                         value={form.slug}
                         onChange={onChange}
                         required
-                        className={`${inputCls} pl-9`}
+                        className={`${inputCls} pl-10`}
                       />
                     </div>
                   </Field>
-                </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Field label="Status">
-                    <SelectWrapper>
-                      <select
-                        name="status"
-                        value={form.status}
-                        onChange={onChange}
-                        className={selectCls}
-                      >
-                        <option value="DRAFT">Draft</option>
-                        <option value="PUBLISHED">Published</option>
-                        <option value="COMPLETED">Completed</option>
-                        <option value="ARCHIVED">Archived</option>
-                      </select>
-                    </SelectWrapper>
-                  </Field>
-                  <Field label="Seat Limit" hint="Optional">
-                    <div className="relative">
-                      <Users className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        name="seat_limit"
-                        type="number"
-                        min="1"
-                        placeholder="Unlimited"
-                        value={form.seat_limit}
-                        onChange={onChange}
-                        className={`${inputCls} pl-9`}
-                      />
-                    </div>
-                  </Field>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Field label="Publication status">
+                      <SelectWrapper>
+                        <select
+                          name="status"
+                          value={form.status}
+                          onChange={onChange}
+                          className={selectCls}
+                        >
+                          <option value="DRAFT">Draft</option>
+                          <option value="PUBLISHED">Published</option>
+                          <option value="COMPLETED">Completed</option>
+                          <option value="ARCHIVED">Archived</option>
+                        </select>
+                      </SelectWrapper>
+                    </Field>
+
+                    <Field label="Seat limit" hint="Optional">
+                      <div className="relative">
+                        <Users
+                          size={15}
+                          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a0a79e]"
+                        />
+                        <input
+                          name="seat_limit"
+                          type="number"
+                          min="1"
+                          placeholder="Unlimited"
+                          value={form.seat_limit}
+                          onChange={onChange}
+                          className={`${inputCls} pl-10`}
+                        />
+                      </div>
+                    </Field>
+                  </div>
                 </div>
-              </div>
+              </FormSection>
             </div>
-            <div className="flex flex-col lg:flex-row gap-4">
-              {/* ── PRICING ── */}
-              <div className="space-y-4 flex-1">
+
+            {/* Pricing + Schedule */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <FormSection>
                 <SectionHeading
                   icon={DollarSign}
                   title="Pricing"
-                  color="text-emerald-600"
-                  bg="bg-emerald-50"
+                  description="Configure registration fees"
                 />
-                <div className="grid grid-cols-1 gap-4 ">
-                  <Field label="Currency">
+
+                <div className="space-y-4">
+                  <Field label="Payment currency">
                     <SelectWrapper>
                       <select
                         name="currency"
@@ -251,15 +289,17 @@ export default function WebinarFormModal({
                       </select>
                     </SelectWrapper>
                   </Field>
-                  <Field label="Price">
+
+                  <Field label="Registration price">
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
+                      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-[#68776a]">
                         {form.currency === "INR"
                           ? "₹"
                           : form.currency === "USD"
                             ? "$"
                             : "€"}
                       </span>
+
                       <input
                         name="price"
                         type="number"
@@ -268,152 +308,127 @@ export default function WebinarFormModal({
                         value={form.price}
                         onChange={onChange}
                         required
-                        className={`${inputCls} pl-8`}
-                      />
-                    </div>
-                  </Field>
-                </div>
-              </div>
-
-              {/* ── SCHEDULE ── */}
-              <div className="space-y-4 flex-1">
-                <SectionHeading
-                  icon={CalendarDays}
-                  title="Schedule"
-                  color="text-violet-600"
-                  bg="bg-violet-50"
-                />
-                <div className="grid grid-cols-1 gap-4 ">
-                  <Field label="Start Date & Time">
-                    <input
-                      name="start_at"
-                      type="datetime-local"
-                      value={form.start_at}
-                      onChange={onChange}
-                      required
-                      className={inputCls}
-                    />
-                  </Field>
-                  <Field label="Duration" hint="in minutes">
-                    <div className="relative">
-                      <Clock3 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        name="duration_minutes"
-                        type="number"
-                        min="1"
-                        placeholder="60"
-                        value={form.duration_minutes}
-                        onChange={onChange}
-                        required
                         className={`${inputCls} pl-9`}
                       />
                     </div>
                   </Field>
                 </div>
-              </div>
+              </FormSection>
 
-              {/* ── COMMUNITY ── */}
-              <div className="space-y-4 flex-1">
+              <FormSection>
                 <SectionHeading
-                  icon={MessageCircle}
-                  title="Community"
-                  color="text-green-600"
-                  bg="bg-green-50"
+                  icon={CalendarDays}
+                  title="Schedule"
+                  description="Set when your webinar begins"
                 />
-                <Field label="WhatsApp Community Link" hint="Optional">
-                  <div className="relative">
-                    <MessageCircle className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      name="whatsapp_community_link"
-                      type="url"
-                      placeholder="https://chat.whatsapp.com/..."
-                      value={form.whatsapp_community_link}
-                      onChange={onChange}
-                      className={`${inputCls} pl-9`}
-                    />
-                  </div>
-                </Field>
-              </div>
+
+                <div className="space-y-4">
+                  <Field label="Start date and time">
+                    <div className="relative">
+                      <Clock3
+                        size={15}
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a0a79e]"
+                      />
+                      <input
+                        name="start_at"
+                        type="datetime-local"
+                        value={form.start_at}
+                        onChange={onChange}
+                        required
+                        className={`${inputCls} pl-10`}
+                      />
+                    </div>
+                  </Field>
+                </div>
+              </FormSection>
             </div>
 
-            <ThemeSelector
-              value={form.theme}
-              onChange={(theme) =>
-                onChange({ target: { name: "theme", value: theme } })
-              }
-            />
-
-            {/* ── SEO ── */}
-            <div className="space-y-4">
+            {/* SEO */}
+            <FormSection>
               <SectionHeading
                 icon={Search}
-                title="SEO Settings"
-                color="text-orange-500"
-                bg="bg-orange-50"
+                title="Search engine optimization"
+                description="Improve how your webinar appears in search results"
               />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="SEO Title" hint="Optional">
-                  <input
-                    name="seo_title"
-                    type="text"
-                    placeholder="Page title for search engines"
-                    value={form.seo_title}
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="SEO page title" hint="Optional">
+                    <input
+                      name="seo_title"
+                      type="text"
+                      placeholder="Page title for search engines"
+                      value={form.seo_title}
+                      onChange={onChange}
+                      className={inputCls}
+                    />
+                  </Field>
+
+                  <Field label="SEO keywords" hint="Comma separated">
+                    <div className="relative">
+                      <Tag
+                        size={15}
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a0a79e]"
+                      />
+                      <input
+                        name="seo_keywords"
+                        type="text"
+                        placeholder="react, nextjs, webinar"
+                        value={form.seo_keywords}
+                        onChange={onChange}
+                        className={`${inputCls} pl-10`}
+                      />
+                    </div>
+                  </Field>
+                </div>
+
+                <Field label="SEO description" hint="Optional">
+                  <textarea
+                    name="seo_description"
+                    placeholder="Write a short description for search engine results..."
+                    value={form.seo_description}
                     onChange={onChange}
-                    className={inputCls}
+                    rows={3}
+                    className="w-full resize-none rounded-lg border border-[#e2e5df] bg-white px-3.5 py-3 text-[13px] text-[#26332c] placeholder:text-[#a4aaa2] outline-none transition focus:border-[#718675] focus:ring-2 focus:ring-[#718675]/10"
                   />
                 </Field>
-                <Field label="SEO Keywords" hint="Comma separated">
-                  <div className="relative">
-                    <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      name="seo_keywords"
-                      type="text"
-                      placeholder="react, nextjs, webinar"
-                      value={form.seo_keywords}
-                      onChange={onChange}
-                      className={`${inputCls} pl-9`}
-                    />
-                  </div>
-                </Field>
               </div>
-              <Field label="SEO Description" hint="Optional">
-                <textarea
-                  name="seo_description"
-                  placeholder="Brief description for search engine results..."
-                  value={form.seo_description}
-                  onChange={onChange}
-                  rows={3}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400/20 transition resize-none"
-                />
-              </Field>
-            </div>
+            </FormSection>
           </form>
         </div>
 
-        {/* Fixed modal footer — this sits outside the scrollable body. */}
-        <div className="shrink-0 flex items-center justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4 shadow-[0_-8px_20px_rgba(15,31,75,0.06)]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            form="webinar-form"
-            disabled={formLoading}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-blue-900 to-blue-950 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-900/20 hover:opacity-90 disabled:opacity-50 transition"
-          >
-            {formLoading
-              ? editingWebinar
-                ? "Saving..."
-                : "Creating..."
-              : editingWebinar
-                ? "Save Changes"
-                : "Create Webinar"}
-          </button>
-        </div>
+        {/* Footer */}
+        <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#e9ebe6] bg-white px-5 py-4 sm:px-7">
+          <p className="hidden text-[11px] text-[#9ba197] sm:block">
+            <Globe2 size={13} className="mr-1.5 inline-block" />
+            Webinar management
+          </p>
+
+          <div className="ml-auto flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-10 rounded-lg border border-[#e2e5df] bg-white px-5 text-[12px] font-semibold text-[#566056] transition hover:bg-[#f5f6f3]"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              form="webinar-form"
+              disabled={formLoading}
+              className="h-10 rounded-lg bg-blue-950 px-5 text-[12px] font-semibold text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {formLoading
+                ? editingWebinar
+                  ? "Saving..."
+                  : "Creating..."
+                : editingWebinar
+                  ? "Save changes"
+                  : "Create webinar"}
+            </button>
+          </div>
+        </footer>
       </div>
     </div>
   );

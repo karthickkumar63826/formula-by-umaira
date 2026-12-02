@@ -5,19 +5,32 @@ import { Field } from "@/components/admin/Field";
 import { ArrayField } from "@/components/admin/ArrayField";
 
 const EMPTY_GROUP = { headline: "", items: [""] };
-const DEFAULT = { for: { ...EMPTY_GROUP }, notFor: { ...EMPTY_GROUP } };
+const DEFAULT = {
+  for: {
+    headline: "One serum today. Bigger possibilities tomorrow.",
+    items: [
+      "Learn to make your own serum.",
+      "Understand what is inside your skincare.",
+      "Build confidence to formulate independently.",
+      "Explore a new practical skill.",
+      "Take a first step toward a future beauty brand.",
+      "Build a base for learning more formulations.",
+    ],
+  },
+  notFor: { headline: "No experience needed", items: ["No chemistry background required."] },
+};
 
 function init(d) {
   return {
     for: {
       ...EMPTY_GROUP,
       ...d?.for,
-      items: d?.for?.items?.length ? d.for.items : [""],
+      items: d?.for?.items?.length ? d.for.items : DEFAULT.for.items,
     },
     notFor: {
       ...EMPTY_GROUP,
       ...d?.notFor,
-      items: d?.notFor?.items?.length ? d.notFor.items : [""],
+      items: d?.notFor?.items?.length ? d.notFor.items : DEFAULT.notFor.items,
     },
   };
 }

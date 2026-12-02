@@ -4,19 +4,20 @@ import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
 export default function WebinarTicker({ webinar }) {
-  const price =
-    webinar.price && Number(webinar.price) > 0 ? `RS ${webinar.price}` : "FREE";
+  const price = webinar.price && Number(webinar.price) > 0
+    ? new Intl.NumberFormat("en-IN", { style: "currency", currency: webinar.currency || "INR", maximumFractionDigits: 0 }).format(Number(webinar.price))
+    : "FREE";
 
   const tickerItems = [
-    `LIVE WEBINAR`,
-    price,
-    `${webinar.durationMinutes || 90} MIN MASTERCLASS`,
-    "LIMITED SEATS",
-    "FORMULA BY UMAIRA",
+    "LIVE FORMULATION MASTERCLASS",
+    `${price} ALL INCLUSIVE`,
+    "FREE KIT + SHIPPING INCLUDED",
+    "PRACTICAL FORMULATION LEARNING",
+    "FORMULA BY UMAIRA · EXPLORE THE SCIENCE. CREATE WITH CARE.",
   ];
 
   return (
-    <div className="relative overflow-hidden border-y border-[#24142b]/10 bg-[#24142b] py-2.5 text-white">
+    <div className="relative overflow-hidden border-y border-[#6fe0eb]/30 bg-[#0f1417] py-3 text-white">
       <motion.div
         className="flex w-max items-center"
         animate={{
@@ -37,7 +38,7 @@ export default function WebinarTicker({ webinar }) {
             <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
               {item}{" "}
             </span>
-            <Sparkles className="h-3 w-3 text-[#e9b3c7]" />
+            <Sparkles className="h-3 w-3 text-[#6fe0eb]" />
           </div>
         ))}
       </motion.div>

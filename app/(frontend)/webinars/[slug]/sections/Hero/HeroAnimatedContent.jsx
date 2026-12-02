@@ -1,367 +1,361 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   CalendarDays,
-  Clock3,
+  Globe2,
+  Sun,
+  ArrowUpRight,
+  ArrowRight,
+  FlaskConical,
   Sparkles,
-  ArrowDownRight,
-  Circle,
+  Star,
+  PartyPopper,
+  MessageCircle,
+  Play,
 } from "lucide-react";
+
+import RegistrationModal from "../../../../../../components/RegistrationModal";
+import EnquiryModal from "../../../../../../components/EnquiryModal";
 
 const easing = [0.22, 1, 0.36, 1];
 
+/* ---------- ANIMATION VARIANTS ---------- */
 const fadeUp = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: easing } },
+};
 
+const popIn = {
+  hidden: { opacity: 0, scale: 0.7, rotate: -5 },
   visible: {
     opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.75,
-      ease: easing,
-    },
+    scale: 1,
+    rotate: 0,
+    transition: { type: "spring", stiffness: 260, damping: 16 },
   },
 };
 
 const stagger = {
   hidden: {},
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+};
 
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-    },
+const floatLoop = {
+  animate: {
+    y: [0, -6, 0],
+    rotate: [0, 4, -2, 0],
+    transition: { duration: 4, repeat: Infinity, ease: "easeInOut" },
   },
 };
 
+function getYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    let videoId = "";
+    if (parsed.hostname.includes("youtu.be")) {
+      videoId = parsed.pathname.slice(1).split("/")[0];
+    } else if (
+      parsed.pathname.startsWith("/embed/") ||
+      parsed.pathname.startsWith("/shorts/")
+    ) {
+      videoId = parsed.pathname.split("/")[2];
+    } else {
+      videoId = parsed.searchParams.get("v") || "";
+    }
+    return videoId
+      ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function HeroAnimatedContent({
-  tagline,
+  webinar,
+  themeVariables,
   headline,
   subheadline,
-  emotionalText,
-  image,
-  webinar,
+  heroDetails = {},
+  welcomeVideoUrl,
 }) {
-  const formattedDate = webinar.startAt
-    ? new Intl.DateTimeFormat("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      }).format(new Date(webinar.startAt))
-    : null;
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const openRegistration = () => setRegistrationOpen(true);
 
   const price =
     webinar.price && Number(webinar.price) > 0
-      ? `${Number(webinar.price).toLocaleString("en-IN")}`
-      : "Free";
+      ? new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: webinar.currency || "INR",
+          maximumFractionDigits: 0,
+        }).format(Number(webinar.price))
+      : "₹999";
+
+  const classDate = webinar.startAt
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "long",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Asia/Kolkata",
+      }).format(new Date(webinar.startAt))
+    : "Date to be announced";
+  const youtubeEmbedUrl = getYouTubeEmbedUrl(welcomeVideoUrl);
+
+  const details = [
+    { icon: CalendarDays, label: "DATE", value: classDate },
+    {
+      icon: Sun,
+      label: "SESSION",
+      value: heroDetails.session || "Morning Session",
+    },
+    {
+      icon: Globe2,
+      label: "LANGUAGE",
+      value: heroDetails.language || "Tamil & English",
+    },
+    {
+      icon: FlaskConical,
+      label: "EXPERIENCE",
+      value: heroDetails.experience || "No Previous Experience Required",
+    },
+  ];
 
   return (
-    <motion.div
+    <motion.main
       initial="hidden"
       animate="visible"
       variants={stagger}
-      className="relative"
+      className="relative w-full max-w-none px-4 lg:pt-5 sm:px-6"
     >
-      {/* =====================================================
-          TOP INFORMATION BAR
-      ===================================================== */}
+      {/* ================= HERO ================= */}
+      <motion.section variants={fadeUp} className="relative">
+        {/* HEADLINE + ACCENT COLUMN */}
+        <div className="grid gap-8 ">
+          <motion.section variants={fadeUp} className="relative w-full">
+            <div className="flex w-full flex-col items-center gap-8">
+              {/* HEADLINE */}
+              <div className="w-full min-w-0">
+                <h1
+                  className="block w-full text-center text-[clamp(2.1rem,5.4vw,3.6rem)] font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]"
+                  // style={{
+                  //   textShadow: "2px 5px 0px var(--webinar-secondary)",
+                  // }}
+                >
+                  {headline}
+                </h1>
 
-      <motion.div
-        variants={fadeUp}
-        className="flex items-center justify-between border-b border-[var(--webinar-border)] pb-5"
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center border border-[var(--webinar-border)]">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--webinar-secondary)]" />
-          </span>
-
-          <span className="text-[9px]  font-bold uppercase tracking-[0.24em] text-[var(--webinar-secondary)]">
-            {tagline || "Online Masterclass"}
-          </span>
-        </div>
-
-        <div className="hidden items-center gap-3 sm:flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--webinar-accent)]" />
-
-          <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--webinar-muted-text)]">
-            Formula By Umaira
-          </span>
-        </div>
-      </motion.div>
-
-      <div className="relative pt-10 sm:pt-12 ">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-10">
-          <div className="relative z-10 lg:col-span-8">
-            {headline && (
-              <motion.h1
-                variants={fadeUp}
-                className="mt-6 max-w-4xl text-[2rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[var(--webinar-text)] sm:text-3xl lg:text-4xl"
-              >
-                {headline}
-              </motion.h1>
-            )}
-
-            <motion.div variants={fadeUp} className="mt-8 max-w-2xl">
-              {subheadline && (
-                <p className="text-sm leading-[1.9] text-[var(--webinar-muted-text)] sm:text-base">
-                  {subheadline}
-                </p>
-              )}
-
-              {/* EMOTIONAL QUOTE */}
-
-              {emotionalText && (
-                <div className="relative mt-2">
-                  <p className="max-w-xl text-sm leading-[1.8] text-[var(--webinar-text)] sm:text-[15px]">
-                    {emotionalText}
+                {subheadline && (
+                  <p className="mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-5 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-6">
+                    {subheadline}
+                    <motion.span
+                      className="inline-block text-[var(--webinar-secondary)]"
+                      animate={{ rotate: [0, 14, -8, 0] }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        repeatDelay: 3,
+                      }}
+                    >
+                      <PartyPopper size={16} className="inline" />
+                    </motion.span>
                   </p>
-                </div>
-              )}
-            </motion.div>
-
-            {/* =====================================================
-                META INFORMATION
-            ===================================================== */}
-
-            <motion.div variants={fadeUp} className="relative mt-8 sm:mt-10">
-              <div
-                className="overflow-hidden rounded-2xl border backdrop-blur-sm"
-                style={{
-                  borderColor: "var(--webinar-border)",
-                  background:
-                    "color-mix(in srgb, var(--webinar-surface) 92%, transparent)",
-                }}
-              >
-                <div className="flex flex-col sm:flex-row">
-                  {formattedDate && (
-                    <>
-                      <HeroMeta
-                        icon={<CalendarDays className="h-4 w-4" />}
-                        label="Date"
-                        value={formattedDate}
-                      />
-
-                      <div
-                        className="mx-4 h-px sm:mx-0 sm:my-4 sm:h-auto sm:w-px"
-                        style={{
-                          background: "var(--webinar-border)",
-                        }}
-                      />
-                    </>
-                  )}
-
-                  {webinar.durationMinutes && (
-                    <>
-                      <HeroMeta
-                        icon={<Clock3 className="h-4 w-4" />}
-                        label="Duration"
-                        value={`${webinar.durationMinutes} Minutes`}
-                      />
-
-                      <div
-                        className="mx-4 h-px sm:mx-0 sm:my-4 sm:h-auto sm:w-px"
-                        style={{
-                          background: "var(--webinar-border)",
-                        }}
-                      />
-                    </>
-                  )}
-
-                  <HeroMeta
-                    icon="₹"
-                    label="Investment"
-                    value={price}
-                    featured
-                  />
-                </div>
+                )}
               </div>
-            </motion.div>
-          </div>
 
-          {/* =====================================================
-              RIGHT VISUAL
-          ===================================================== */}
-
+              {/* KEEP YOUR EXISTING STICKER HERE */}
+            </div>
+          </motion.section>
           <motion.div
-            initial={{
-              opacity: 0,
-              x: 30,
-            }}
-            animate={{
-              opacity: 1,
-              x: 0,
-            }}
-            transition={{
-              duration: 1,
-              delay: 0.25,
-              ease: easing,
-            }}
-            className="relative lg:col-span-4"
+            variants={popIn}
+            whileHover={{ scale: 1.04 }}
+            className=" sticker-bounce relative w-fit max-w-[780px]  justify-self-center rounded-2xl border-2 border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] p-4 shadow-[6px_7px_0px_var(--webinar-primary)]"
           >
-            {/* BACK OFFSET FRAME */}
+            {/* Animated star */}
+            <motion.span
+              className="absolute -right-3 -top-3 z-10 flex h-8 w-8 rotate-12 items-center justify-center rounded-full bg-[var(--webinar-accent)] text-white shadow-md"
+              animate={{ rotate: [12, -8, 12], scale: [1, 1.1, 1] }}
+              transition={{
+                duration: 2.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <Star size={15} fill="currentColor" />
+            </motion.span>
 
-            <div
-              aria-hidden="true"
-              className="absolute -bottom-4 -left-4 h-full w-full border border-[var(--webinar-border)]"
-            />
-
-            {/* SIDE LABEL */}
-
-            <div className="absolute -right-3 top-10 z-20 hidden lg:block">
-              <span
-                className="block text-[9px] font-bold uppercase tracking-[0.28em] text-[var(--webinar-secondary)]"
-                style={{
-                  writingMode: "vertical-rl",
-                }}
-              >
-                MASTERCLASS SERIES
-              </span>
-            </div>
-
-            {/* IMAGE CONTAINER */}
-
-            <div className="relative overflow-hidden bg-[var(--webinar-image-background)]">
-              {/* TOP LABEL */}
-
-              <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between border-b border-white/15 bg-black/10 px-5 py-4 backdrop-blur-sm">
-                <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-white/80">
-                  Live Experience
+            <div className="flex items-center gap-4">
+              {/* Price badge */}
+              <div className="flex min-w-[100px] shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--webinar-primary)] px-4 py-3 text-white shadow-sm">
+                <span className="text-[8px] font-bold uppercase tracking-widest opacity-80">
+                  JOIN FOR
                 </span>
-
-                <span className="flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.16em] text-white/60">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--webinar-accent)]" />
-                  Online
+                <span className="mt-0.5 text-xl font-black leading-tight">
+                  {price}
                 </span>
               </div>
 
-              {image?.imageUrl ? (
-                <motion.img
-                  src={image.imageUrl}
-                  alt={headline || webinar.title}
-                  initial={{
-                    scale: 1.08,
-                  }}
-                  animate={{
-                    scale: 1,
-                  }}
-                  transition={{
-                    duration: 1.4,
-                    ease: easing,
-                  }}
-                  className="aspect-[4/5] w-full object-cover"
-                />
-              ) : (
-                <div className="aspect-[4/5] w-full bg-[var(--webinar-image-background)]" />
-              )}
+              {/* Masterclass inclusions */}
+              <div className="min-w-0">
+                <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--webinar-muted-text)]">
+                  YOUR MASTERCLASS INCLUDES
+                </p>
 
-              {/* IMAGE OVERLAY */}
-
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent px-6 pb-6 pt-20">
-                <div className="flex items-end justify-between">
-                  <div>
-                    <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/50">
-                      Designed For
-                    </span>
-
-                    <p className="mt-2 text-sm font-medium text-white">
-                      Practical Learning
-                    </p>
-                  </div>
-
-                  <span className="flex h-9 w-9 items-center justify-center border border-white/20 bg-white/10 backdrop-blur-sm">
-                    <ArrowDownRight className="h-4 w-4 text-white" />
+                <h2 className="text-sm font-black leading-6 text-[var(--webinar-text)] sm:text-lg">
+                  LIVE MASTERCLASS
+                  <span className="mx-1.5 text-[var(--webinar-primary)]">
+                    +
                   </span>
-                </div>
+                  FREE KIT
+                  <span className="mx-1.5 text-[var(--webinar-primary)]">
+                    +
+                  </span>
+                  CERTIFICATE
+                </h2>
               </div>
-            </div>
-
-            {/* BOTTOM VISUAL DETAIL */}
-
-            <div className="mt-4 flex items-center gap-4">
-              <span className="h-px flex-1 bg-[var(--webinar-border)]" />
-
-              <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-[var(--webinar-muted-text)]">
-                Scroll To Explore
-              </span>
-
-              <span className="h-px w-8 bg-[var(--webinar-secondary)]" />
             </div>
           </motion.div>
         </div>
-      </div>
-    </motion.div>
-  );
-}
+      </motion.section>
 
-/* =====================================================
-   HERO META ITEM — EDITORIAL STRIP
-===================================================== */
-function HeroMeta({ icon, label, value, featured = false }) {
-  return (
-    <div
-      className={`group relative flex flex-1 items-center gap-3.5 px-4 py-4 transition-all duration-300 sm:px-5 ${
-        featured
-          ? "bg-[var(--webinar-primary)]/[0.035]"
-          : "hover:bg-[var(--webinar-primary)]/[0.02]"
-      }`}
-    >
-      {/* Accent indicator */}
-      <span
-        className={`absolute bottom-0 left-0 h-[2px] transition-all duration-300 ${
-          featured ? "w-10" : "w-0 group-hover:w-6"
-        }`}
-        style={{
-          background:
-            "linear-gradient(90deg, var(--webinar-secondary), var(--webinar-accent))",
-        }}
-      />
-
-      {/* Icon */}
-      <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
-        style={{
-          borderColor: featured
-            ? "color-mix(in srgb, var(--webinar-secondary) 35%, var(--webinar-border))"
-            : "var(--webinar-border)",
-          background: featured
-            ? "color-mix(in srgb, var(--webinar-secondary) 7%, transparent)"
-            : "transparent",
-          color: featured
-            ? "var(--webinar-secondary)"
-            : "var(--webinar-muted-text)",
-        }}
+      <motion.section
+        variants={fadeUp}
+        className="relative py-12 sm:py-16 mt-12"
       >
-        {typeof icon === "string" ? (
-          <span className="text-sm font-semibold">{icon}</span>
-        ) : (
-          icon
-        )}
-      </div>
+        <div className="mx-auto grid max-w-6xl items-center gap-7 sm:gap-9">
+          <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-2">
+            {/* Counsellor CTA */}
+            <button
+              type="button"
+              onClick={() => setEnquiryOpen(true)}
+              className="group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-4 py-3 text-center text-sm font-extrabold text-[var(--webinar-text)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--webinar-primary)] hover:shadow-lg hover:shadow-black/5 sm:px-5"
+            >
+              <span className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--webinar-secondary)]/15 text-[var(--webinar-primary)] transition-colors duration-300 group-hover:bg-[var(--webinar-primary)] group-hover:text-white">
+                <MessageCircle size={17} />
+              </span>
+              <span>Talk to a counsellor</span>
+              <ArrowRight
+                size={16}
+                className="shrink-0 transition-transform group-hover:translate-x-1"
+              />
+            </button>
 
-      {/* Text */}
-      <div className="min-w-0">
-        <span
-          className="block text-[8px] font-bold uppercase tracking-[0.22em]"
-          style={{
-            color: "var(--webinar-muted-text)",
-          }}
-        >
-          {label}
-        </span>
+            {/* Registration CTA */}
+            <button
+              type="button"
+              onClick={openRegistration}
+              className="group relative inline-flex min-h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-[var(--webinar-primary)] px-4 py-3 text-center text-sm font-black text-white shadow-lg shadow-[var(--webinar-primary)]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[var(--webinar-primary)]/30 sm:px-5"
+            >
+              <span className="relative z-10">Register Now</span>
+              <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--webinar-primary)] transition-transform duration-300 group-hover:rotate-45">
+                <ArrowUpRight size={18} />
+              </span>
 
-        <p
-          className="mt-1 text-[14px] font-semibold leading-none tracking-[-0.015em] sm:text-[15px]"
-          style={{
-            color: featured ? "var(--webinar-primary)" : "var(--webinar-text)",
-          }}
-        >
-          {value}
-        </p>
-      </div>
-    </div>
+              <span className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-150" />
+            </button>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-4xl pt-0 sm:pt-16">
+            {/* Floating heading sticker */}
+            <div className="-rotate-3 pb-4 sm:absolute sm:-top-1 sm:-left-8 sm:z-20 sm:mb-0 lg:-left-30 lg:-rotate-5 ">
+              <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.2em] text-primary/80">
+                Before we begin...
+              </span>
+              <h2 className="text-lg font-black leading-tight text-primary/60 sm:text-xl ">
+                Let&apos;s Get to Know Each Other!
+              </h2>{" "}
+            </div>
+
+            {/* Video frame */}
+            <div className="overflow-hidden rounded-2xl  bg-black shadow-[10px_10px_0px_var(--webinar-primary)] sm:rounded-3xl ">
+              {youtubeEmbedUrl ? (
+                <iframe
+                  src={`${youtubeEmbedUrl}${youtubeEmbedUrl.includes("?") ? "&" : "?"}controls=0&modestbranding=1&rel=0&iv_load_policy=3`}
+                  title="Welcome video"
+                  className="aspect-video w-full"
+                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="flex aspect-video flex-col items-center justify-center bg-[var(--webinar-surface-alt)] px-5 text-center text-[var(--webinar-muted-text)]">
+                  <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--webinar-primary)] text-white">
+                    <Play size={18} className="ml-0.5 fill-current" />
+                  </span>
+                  <p className="text-sm font-bold">Welcome video coming soon</p>
+                  <p className="mt-1 text-xs">Meet your masterclass mentor</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* ================= MASTERCLASS DETAILS ================= */}
+
+      <motion.section
+        id="masterclass-details"
+        variants={fadeUp}
+        className="relative"
+      >
+        <div className="">
+          {/* Section heading */}
+          <div className="mb-8 text-center">
+            <span className="mb-3 inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-[var(--webinar-secondary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              MASTERCLASS DETAILS
+            </span>
+
+            <h2 className="text-3xl font-black leading-tight tracking-[-0.04em] text-[var(--webinar-text)] sm:text-3xl">
+              Everything you need to get started.
+            </h2>
+          </div>
+
+          {/* Details */}
+          <div className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
+            {details.map(({ icon: Icon, label, value }, index) => (
+              <div
+                key={label}
+                className="flex items-center gap-4 border-b border-[var(--webinar-border)] py-5"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--webinar-secondary)]/10 text-[var(--webinar-secondary)]">
+                  <Icon size={19} strokeWidth={1.8} />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--webinar-muted-text)]">
+                    {label}
+                  </p>
+                  <p className="mt-1 text-sm font-bold leading-6 text-[var(--webinar-text)]">
+                    {value}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.section>
+
+      {/* ================= REGISTRATION MODAL ================= */}
+      {registrationOpen && (
+        <RegistrationModal
+          slug={webinar.slug}
+          onClose={() => setRegistrationOpen(false)}
+          themeVariables={themeVariables}
+          price={webinar.price}
+          startAt={webinar.startAt}
+        />
+      )}
+      {enquiryOpen && (
+        <EnquiryModal
+          slug={webinar.slug}
+          onClose={() => setEnquiryOpen(false)}
+          themeVariables={themeVariables}
+        />
+      )}
+    </motion.main>
   );
 }

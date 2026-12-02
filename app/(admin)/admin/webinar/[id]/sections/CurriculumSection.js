@@ -6,7 +6,18 @@ import { Field } from "@/components/admin/Field";
 import { ArrayField } from "@/components/admin/ArrayField";
 
 const EMPTY_ITEM = { title: "", description: "", points: [""] };
-const DEFAULT = { headline: "", items: [{ ...EMPTY_ITEM }] };
+const DEFAULT = {
+  headline: "From Raw Materials to Your First Creation",
+  items: [
+    { title: "Know Your Ingredients", description: "Understand what goes into your serum and why.", points: [], imageUrl: "" },
+    { title: "Get the Measurements Right", description: "Learn the quantity of each ingredient used in the formula.", points: [], imageUrl: "" },
+    { title: "Master the Mixing Process", description: "Learn the right order and practical mixing techniques.", points: [], imageUrl: "" },
+    { title: "Create Your Own Serum", description: "Make your Fast Whitening Serum with live guidance.", points: [], imageUrl: "" },
+    { title: "Formulate Independently", description: "Learn to prepare the same serum on your own.", points: [], imageUrl: "" },
+    { title: "Earn Your Certificate", description: "Receive your Course Completion Certificate.", points: [], imageUrl: "" },
+    { title: "Start Your Brand Journey", description: "Take a first step toward creating your own cosmetic products.", points: [], imageUrl: "" },
+  ],
+};
 
 function init(d) {
   return {
@@ -18,7 +29,7 @@ function init(d) {
           ...item,
           points: item.points?.length ? item.points : [""],
         }))
-      : [{ ...EMPTY_ITEM }],
+      : DEFAULT.items.map((item) => ({ ...item, points: [...item.points] })),
   };
 }
 
@@ -57,6 +68,7 @@ export default function CurriculumSection({ data, onSave, saving }) {
         value={form.headline}
         onChange={(v) => setForm((p) => ({ ...p, headline: v }))}
       />
+      <p className="-mt-2 text-xs text-slate-500">Use one card per learning milestone. Add an original ingredient or process photo URL where available.</p>
 
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-slate-700">Items</p>
@@ -68,7 +80,7 @@ export default function CurriculumSection({ data, onSave, saving }) {
               items: [...p.items, { ...EMPTY_ITEM, points: [""] }],
             }))
           }
-          className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 transition"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#d8bb83]/50 bg-[#f8f5ee] px-2.5 py-1 text-xs font-semibold text-[#173d31] transition hover:bg-[#eee7d8]"
         >
           <Plus className="w-3 h-3" /> Add Item
         </button>
@@ -103,6 +115,11 @@ export default function CurriculumSection({ data, onSave, saving }) {
             textarea
             value={item.description}
             onChange={(v) => setItem(i, "description", v)}
+          />
+          <Field
+            label="Original photo URL (optional)"
+            value={item.imageUrl || ""}
+            onChange={(v) => setItem(i, "imageUrl", v)}
           />
           <ArrayField
             label="Points"

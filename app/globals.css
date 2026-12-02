@@ -84,3 +84,34 @@ body {
     transition: none;
   }
 }
+
+@keyframes stickerBounce {
+
+  0%,
+  15% {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(1.15);
+  }
+
+  45% {
+    transform: scale(1);
+  }
+
+  55% {
+    transform: scale(1.08);
+  }
+
+  65%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.sticker-bounce {
+  animation: stickerBounce 3.5s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}

@@ -35,14 +35,33 @@ export async function registerForWebinar(slug, data) {
     throw new Error("Full name cannot exceed 150 characters");
   }
 
-  if (!data.whatsappNumber?.trim()) {
-    throw new Error("WhatsApp number is required");
-  }
+  const mobileNumber = String(data.mobileNumber || data.whatsappNumber || "").trim();
+  const whatsappNumber = String(data.whatsappNumber || mobileNumber).trim();
 
-  const whatsappNumber = data.whatsappNumber.trim();
+  if (!mobileNumber || mobileNumber.length > 20) {
+    throw new Error("A valid mobile number is required");
+  }
 
   if (whatsappNumber.length > 20) {
     throw new Error("Invalid WhatsApp number");
+  }
+
+  const email = String(data.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
+    throw new Error("A valid email address is required");
+  }
+
+  const deliveryAddress = String(data.deliveryAddress || "").trim();
+  const city = String(data.city || "").trim();
+  const state = String(data.state || "").trim();
+  const postalCode = String(data.postalCode || "").trim();
+  if (!deliveryAddress || deliveryAddress.length > 1000) {
+    throw new Error("A complete delivery address is required");
+  }
+  if (!city || city.length > 100) throw new Error("City is required");
+  if (!state || state.length > 100) throw new Error("State is required");
+  if (!/^[1-9][0-9]{5}$/.test(postalCode)) {
+    throw new Error("Enter a valid PIN code");
   }
 
   if (data.experienceLevel !== undefined && data.experienceLevel !== null) {
@@ -62,6 +81,20 @@ export async function registerForWebinar(slug, data) {
     throw new Error("Goals must be an array");
   }
 
+  const registrationData = {
+    webinarId: webinar.id,
+    fullName: data.fullName.trim(),
+    mobileNumber,
+    whatsappNumber,
+    email,
+    deliveryAddress,
+    city,
+    state,
+    postalCode,
+    experienceLevel: data.experienceLevel?.trim() || null,
+    goals: data.goals ?? null,
+  };
+
   const existingRegistration = await findActiveRegistrationByWebinarAndWhatsapp(
     webinar.id,
     whatsappNumber,
@@ -75,13 +108,14 @@ export async function registerForWebinar(slug, data) {
     }
 
     if (existingRegistration.status === "PENDING") {
+      const updatedRegistration = await updateRegistration(existingRegistration.id, registrationData);
       if (isFreeWebinar) {
-        return await updateRegistration(existingRegistration.id, {
+        return await updateRegistration(updatedRegistration.id, {
           status: "CONFIRMED",
         });
       }
 
-      return existingRegistration;
+      return updatedRegistration;
     }
   }
 
@@ -94,18 +128,6 @@ export async function registerForWebinar(slug, data) {
       throw new Error("No seats are available for this webinar");
     }
   }
-
-  const registrationData = {
-    webinarId: webinar.id,
-
-    fullName: data.fullName.trim(),
-
-    whatsappNumber,
-
-    experienceLevel: data.experienceLevel?.trim() || null,
-
-    goals: data.goals ?? null,
-  };
 
   const registration = await createRegistration(registrationData);
 

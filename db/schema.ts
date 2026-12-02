@@ -8,7 +8,7 @@ import {
   int,
   decimal,
   index,
-  bigint,
+  text,
 } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
@@ -66,37 +66,11 @@ export const webinars = mysqlTable(
 
     startAt: timestamp("start_at").notNull(),
 
-    durationMinutes: int("duration_minutes").notNull(),
-
     timezone: varchar({ length: 50 }).default("Asia/Kolkata").notNull(),
-
-    whatsappCommunityLink: varchar("whatsapp_community_link", {
-      length: 1000,
-    }),
 
     content: json().notNull().default({}),
 
-    theme: mysqlEnum("theme", [
-      "RED",
-      "ROSE",
-      "PINK",
-      "FUCHSIA",
-      "PURPLE",
-      "VIOLET",
-      "INDIGO",
-      "BLUE",
-      "SKY",
-      "CYAN",
-      "TEAL",
-      "EMERALD",
-      "GREEN",
-      "LIME",
-      "YELLOW",
-      "AMBER",
-      "ORANGE",
-    ])
-      .default("PINK")
-      .notNull(),
+    theme: varchar({ length: 20 }).default("DEFAULT").notNull(),
 
     createdBy: char("created_by", { length: 36 })
       .notNull()
@@ -132,6 +106,18 @@ export const registrations = mysqlTable(
       length: 150,
     }).notNull(),
 
+    mobileNumber: varchar("mobile_number", { length: 20 }).notNull(),
+
+    email: varchar({ length: 255 }),
+
+    deliveryAddress: text("delivery_address"),
+
+    city: varchar({ length: 100 }),
+
+    state: varchar({ length: 100 }),
+
+    postalCode: varchar("postal_code", { length: 12 }),
+
     whatsappNumber: varchar("whatsapp_number", {
       length: 20,
     }).notNull(),
@@ -159,6 +145,41 @@ export const registrations = mysqlTable(
   ],
 );
 
+export const enquiries = mysqlTable(
+  "enquiries",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    webinarId: char("webinar_id", { length: 36 }).references(
+      () => webinars.id,
+      { onDelete: "set null" },
+    ),
+
+    fullName: varchar("full_name", { length: 150 }).notNull(),
+
+    whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
+
+    message: text("message").notNull(),
+
+    source: varchar("source", { length: 100 }),
+
+    status: mysqlEnum("status", ["NEW", "CONTACTED", "CLOSED"])
+      .default("NEW")
+      .notNull(),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("enquiries_webinar_id_idx").on(table.webinarId),
+    index("enquiries_status_idx").on(table.status),
+    index("enquiries_whatsapp_number_idx").on(table.whatsappNumber),
+  ],
+);
+
 export const payments = mysqlTable(
   "payments",
   {
@@ -180,7 +201,7 @@ export const payments = mysqlTable(
       .notNull()
       .unique(),
 
-    phonePeOrderId: varchar("phonepe_order_id", {
+    razorpayOrderId: varchar("razorpay_order_id", {
       length: 100,
     }),
 
@@ -218,6 +239,6 @@ export const payments = mysqlTable(
 
     index("payments_status_idx").on(table.status),
 
-    index("payments_phonepe_order_id_idx").on(table.phonePeOrderId),
+    index("payments_razorpay_order_id_idx").on(table.razorpayOrderId),
   ],
 );

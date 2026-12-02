@@ -4,24 +4,50 @@ import { X, Upload } from "lucide-react";
 import SectionWrapper from "@/components/admin/SectionWrapper";
 import { Field } from "@/components/admin/Field";
 import { SubHeading } from "@/components/admin/SubHeading";
+import { ArrayField } from "@/components/admin/ArrayField";
 import { toast } from "react-toastify";
 
 const DEFAULT = {
-  tagline: "",
-  headline: "",
-  subheadline: "",
-  emotionalText: "",
-  image: { imageUrl: "", storageKey: "" },
-  cta: { text: "", priceText: "", supportingText: "", metaText: "" },
+  headline: "Fast Whitening Serum Formulation",
+  subheadline: "Masterclass",
+  price: "999",
+  startAt: "",
+  details: {
+    session: "Morning Session",
+    experience: "No Previous Experience Required",
+    language: "Tamil & English",
+  },
+  included: "FREE KIT + SHIPPING + CERTIFICATE",
+  welcomeVideoUrl: "",
+  achievements: [],
 };
 
-export default function HeroSection({ data, onSave, saving }) {
-  const [form, setForm] = useState({
+function toLocalDateTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+
+function createForm(data, webinar) {
+  return {
     ...DEFAULT,
     ...data,
+    price: String(
+      data?.price ??
+        (Number(webinar?.price) > 0 ? webinar.price : DEFAULT.price),
+    ),
+    startAt: toLocalDateTime(data?.startAt || webinar?.startAt),
+    details: { ...DEFAULT.details, ...data?.details },
     image: { ...DEFAULT.image, ...data?.image },
     cta: { ...DEFAULT.cta, ...data?.cta },
-  });
+  };
+}
+
+export default function HeroSection({ data, webinar, onSave, saving }) {
+  const [form, setForm] = useState(() => createForm(data, webinar));
   const [imagePreview, setImagePreview] = useState(
     data?.image?.imageUrl || null,
   );
@@ -29,21 +55,30 @@ export default function HeroSection({ data, onSave, saving }) {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    setForm({
-      ...DEFAULT,
-      ...data,
-      image: { ...DEFAULT.image, ...data?.image },
-      cta: { ...DEFAULT.cta, ...data?.cta },
-    });
+    setForm(createForm(data, webinar));
     setImagePreview(data?.image?.imageUrl || null);
     setImageFile(null);
-  }, [JSON.stringify(data)]);
+  }, [
+    JSON.stringify(data),
+    webinar?.price,
+    webinar?.startAt,
+  ]);
 
   function set(field, value) {
     setForm((p) => ({ ...p, [field]: value }));
   }
   function setCta(field, value) {
     setForm((p) => ({ ...p, cta: { ...p.cta, [field]: value } }));
+  }
+  function setDetail(field, value) {
+    setForm((p) => ({ ...p, details: { ...p.details, [field]: value } }));
+  }
+  function setAchievement(index, value) {
+    setForm((p) => {
+      const achievements = [...(p.achievements || [])];
+      achievements[index] = value;
+      return { ...p, achievements };
+    });
   }
 
   function handleImageChange(e) {
@@ -94,20 +129,19 @@ export default function HeroSection({ data, onSave, saving }) {
       }
     }
 
-    onSave({ ...form, image: imageData });
+    onSave({
+      ...form,
+      image: imageData,
+      startAt: form.startAt ? new Date(form.startAt).toISOString() : "",
+    });
   }
 
   return (
     <SectionWrapper
-      title="Hero"
+      title="Course hero"
       onSave={handleSave}
       saving={saving || uploading}
     >
-      <Field
-        label="Tagline"
-        value={form.tagline}
-        onChange={(v) => set("tagline", v)}
-      />
       <Field
         label="Headline"
         value={form.headline}
@@ -119,75 +153,63 @@ export default function HeroSection({ data, onSave, saving }) {
         value={form.subheadline}
         onChange={(v) => set("subheadline", v)}
       />
-      <Field
-        label="Emotional Text"
-        textarea
-        value={form.emotionalText}
-        onChange={(v) => set("emotionalText", v)}
-      />
 
-      <SubHeading label="Image" />
-      {imagePreview ? (
-        <div className="relative w-full h-48 rounded-xl overflow-hidden border border-slate-200">
-          <img
-            src={imagePreview}
-            alt="Preview"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-          <button
-            type="button"
-            onClick={clearImage}
-            className="absolute top-2 right-2 w-8 h-8 bg-black/70 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ) : (
-        <label
-          htmlFor="hero-image"
-          className="group flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 transition"
-        >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 group-hover:bg-indigo-100 transition mb-2">
-            <Upload className="w-5 h-5 text-slate-400 group-hover:text-indigo-500 transition" />
-          </span>
-          <p className="text-sm font-semibold text-slate-600 group-hover:text-indigo-600 transition">
-            Click to upload image
-          </p>
-          <p className="text-xs text-slate-400 mt-0.5">WEBP only · Max 1MB</p>
-          <input
-            id="hero-image"
-            type="file"
-            accept="image/webp"
-            onChange={handleImageChange}
-            className="hidden"
-          />
-        </label>
-      )}
-
-      <SubHeading label="CTA" />
-      <div className="grid grid-cols-2 gap-4">
+      <SubHeading label="Masterclass details shown on the hero" />
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Button Text"
-          value={form.cta.text}
-          onChange={(v) => setCta("text", v)}
+          label="Registration price (INR)"
+          value={form.price}
+          onChange={(v) => set("price", v)}
+          type="number"
+          min="0"
+          step="1"
         />
         <Field
-          label="Price Text"
-          value={form.cta.priceText}
-          onChange={(v) => setCta("priceText", v)}
+          label="Class date and time"
+          value={form.startAt}
+          onChange={(v) => set("startAt", v)}
+          type="datetime-local"
         />
         <Field
-          label="Supporting Text"
-          value={form.cta.supportingText}
-          onChange={(v) => setCta("supportingText", v)}
+          label="Session"
+          value={form.details.session}
+          onChange={(v) => setDetail("session", v)}
         />
         <Field
-          label="Meta Text"
-          value={form.cta.metaText}
-          onChange={(v) => setCta("metaText", v)}
+          label="Experience requirement"
+          value={form.details.experience}
+          onChange={(v) => setDetail("experience", v)}
+        />
+        <Field
+          label="Language"
+          value={form.details.language}
+          onChange={(v) => setDetail("language", v)}
         />
       </div>
+      <div className="mt-5">
+        <Field
+          label="Included with registration"
+          value={form.included || ""}
+          onChange={(v) => set("included", v)}
+        />
+      </div>
+      <div className="mt-5 space-y-2">
+        <Field
+          label="Mentor welcome YouTube URL"
+          value={form.welcomeVideoUrl || ""}
+          onChange={(v) => set("welcomeVideoUrl", v)}
+        />
+        <p className="text-xs leading-5 text-slate-500">Paste a YouTube watch, youtu.be, Shorts or embed URL. It will appear in the welcome video section below the hero.</p>
+      </div>
+      <ArrayField
+        label="Trust indicators"
+        items={form.achievements || []}
+        onChange={setAchievement}
+        onAdd={() => set("achievements", [...(form.achievements || []), ""])}
+        onRemove={(index) =>
+          set("achievements", form.achievements.filter((_, i) => i !== index))
+        }
+      />
     </SectionWrapper>
   );
 }

@@ -31,6 +31,11 @@ const stagger = {
   },
 };
 
+function splitAchievement(value) {
+  const match = String(value).match(/^(Nearly\s+\d+\+?\s*(?:years?|yrs?)|\d+\s*(?:years?|yrs?)|[\d,.]+\s*(?:K\+|\+))\s*(.*)$/i);
+  return match ? { figure: match[1], detail: match[2] } : { figure: "", detail: value };
+}
+
 export default function FounderAnimatedContent({
   headline,
   intro,
@@ -106,7 +111,6 @@ export default function FounderAnimatedContent({
 
               {/* IMAGE OVERLAY */}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
               {/* IMAGE LABEL */}
 
@@ -212,7 +216,7 @@ export default function FounderAnimatedContent({
             {achievements.length > 0 && (
               <motion.div
                 variants={fadeUp}
-                className="relative border-t border-[var(--webinar-border)] bg-[var(--webinar-surface-alt)] px-6 py-5 sm:px-8"
+                className="relative border-t border-[var(--webinar-border)] bg-[var(--webinar-surface-alt)] px-6 py-6 sm:px-8"
               >
                 {/* HEADER */}
 
@@ -228,20 +232,20 @@ export default function FounderAnimatedContent({
 
                 {/* ITEMS */}
 
-                <div className="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {achievements.map((achievement, index) => (
                     <motion.div
                       key={index}
                       variants={fadeUp}
-                      className="flex items-start gap-3"
+                      className="rounded-xl border border-[var(--webinar-border)] bg-[var(--webinar-surface)] p-4"
                     >
-                      <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center text-[var(--webinar-secondary)]">
-                        <span className="h-1.5 w-1.5 bg-current" />
-                      </span>
-
-                      <p className="text-[13px] leading-[1.6] text-[var(--webinar-text)]">
-                        {achievement}
-                      </p>
+                      {(() => {
+                        const { figure, detail } = splitAchievement(achievement);
+                        return <>
+                          {figure && <p className="text-2xl font-extrabold leading-none text-[var(--webinar-primary)]">{figure}</p>}
+                          <p className={`${figure ? "mt-2" : ""} text-xs font-semibold leading-[1.6] text-[var(--webinar-muted-text)]`}>{detail}</p>
+                        </>;
+                      })()}
                     </motion.div>
                   ))}
                 </div>
@@ -278,54 +282,8 @@ export default function FounderAnimatedContent({
             {takeaways.length > 0 && (
               <motion.div
                 variants={fadeUp}
-                className="relative overflow-hidden border-t border-[var(--webinar-border)] lg:border-l lg:border-t-0"
-                style={{
-                  background: `
-        linear-gradient(
-          135deg,
-          color-mix(in srgb, var(--webinar-primary) 60%, var(--webinar-secondary)) 30%,
-          var(--webinar-secondary) 120%
-        )
-      `,
-                }}
+                className="relative overflow-hidden border-t border-[var(--webinar-border)] bg-[var(--webinar-primary)] lg:border-l lg:border-t-0"
               >
-                {/* DECORATIVE GRADIENT GLOW */}
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-30"
-                  style={{
-                    background: `
-          radial-gradient(
-            circle at top right,
-            var(--webinar-accent),
-            transparent 38%
-          )
-        `,
-                  }}
-                />
-
-                {/* SUBTLE GRID */}
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-[0.06]"
-                  style={{
-                    backgroundImage: `
-          linear-gradient(
-            rgba(255,255,255,0.8) 1px,
-            transparent 1px
-          ),
-          linear-gradient(
-            90deg,
-            rgba(255,255,255,0.8) 1px,
-            transparent 1px
-          )
-        `,
-                    backgroundSize: "32px 32px",
-                  }}
-                />
-
                 {/* CONTENT */}
 
                 <div className="relative z-10">

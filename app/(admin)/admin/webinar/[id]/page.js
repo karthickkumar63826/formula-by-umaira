@@ -6,46 +6,25 @@ import { ArrowLeft, CheckCircle2, LayoutTemplate } from "lucide-react";
 import { toast } from "react-toastify";
 
 import HeroSection from "./sections/HeroSection";
-import WhySection from "./sections/WhySection";
-import StorySection from "./sections/StorySection";
-import WebinarDifferenceSection from "./sections/WebinarDifferenceSection";
-import TargetAudienceSection from "./sections/TargetAudienceSection";
-import CurriculumSection from "./sections/CurriculumSection";
-import AudienceFitSection from "./sections/AudienceFitSection";
-import FounderSection from "./sections/FounderSection";
-import ScarcitySection from "./sections/ScarcitySection";
-import PostRegistrationSection from "./sections/PostRegistrationSection";
-import FooterCtaSection from "./sections/FooterCtaSection";
 import FaqSection from "./sections/FaqSection";
+import TestimonialsSection from "./sections/TestimonialsSection";
+import FuturePossibilitiesSection from "./sections/FuturePossibilitiesSection";
+import MasterclassPackageSection from "./sections/MasterclassPackageSection";
 
 const SECTIONS = [
-  { key: "hero", label: "Hero" },
-  { key: "why", label: "Why" },
-  { key: "story", label: "Story" },
-  { key: "webinarDifference", label: "Webinar Difference" },
-  // { key: "targetAudience", label: "Target Audience" },
-  { key: "curriculum", label: "Curriculum" },
-  // { key: "audienceFit", label: "Audience Fit" },
-  { key: "founder", label: "Founder" },
-  // { key: "scarcity", label: "Scarcity" },
-  // { key: "postRegistration", label: "Post Registration" },
-  { key: "faq", label: "FAQ" },
-  { key: "footerCta", label: "Footer CTA" },
+  { key: "hero", label: "Course hero" },
+  { key: "futurePossibilities", label: "Future possibilities" },
+  { key: "masterclassPackage", label: "Masterclass package" },
+  { key: "testimonials", label: "Student experiences" },
+  { key: "faq", label: "Frequently asked questions" },
 ];
 
 const SECTION_COMPONENTS = {
   hero: HeroSection,
-  why: WhySection,
-  story: StorySection,
-  webinarDifference: WebinarDifferenceSection,
-  // targetAudience: TargetAudienceSection,
-  curriculum: CurriculumSection,
-  // audienceFit: AudienceFitSection,
-  founder: FounderSection,
-  // scarcity: ScarcitySection,
-  // postRegistration: PostRegistrationSection,
+  futurePossibilities: FuturePossibilitiesSection,
+  masterclassPackage: MasterclassPackageSection,
+  testimonials: TestimonialsSection,
   faq: FaqSection,
-  footerCta: FooterCtaSection,
 };
 
 export default function WebinarDetailPage() {
@@ -57,7 +36,6 @@ export default function WebinarDetailPage() {
   const [activeSection, setActiveSection] = useState("hero");
   const [saving, setSaving] = useState(false);
   const [sectionContent, setSectionContent] = useState({});
-  const [visibleSections, setVisibleSections] = useState([]);
 
   useEffect(() => {
     fetchWebinar();
@@ -78,17 +56,16 @@ export default function WebinarDetailPage() {
         }
       }
       setWebinar(webinarData);
-      setSectionContent(webinarData.content || {});
-      const configuredVisibility = webinarData.content?.visibility;
-      setVisibleSections(
-        Array.isArray(configuredVisibility)
-          ? configuredVisibility
-          : SECTIONS.filter(
-              ({ key }) =>
-                webinarData.content?.[key] &&
-                Object.keys(webinarData.content[key]).length > 0,
-            ).map(({ key }) => key),
-      );
+      const content = webinarData.content || {};
+      setSectionContent({
+        ...content,
+        hero: {
+          ...(content.hero || {}),
+          achievements: content.hero?.achievements?.length
+            ? content.hero.achievements
+            : content.founder?.achievements || [],
+        },
+      });
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -111,7 +88,11 @@ export default function WebinarDetailPage() {
         ...prev,
         [sectionKey]: updatedContent[sectionKey] ?? sectionData,
       }));
-      setWebinar((prev) => ({ ...prev, content: updatedContent }));
+      setWebinar((prev) => ({
+        ...prev,
+        ...data.data,
+        content: updatedContent,
+      }));
       toast.success(`${sectionKey} section saved!`);
     } catch (err) {
       toast.error(err.message);
@@ -120,16 +101,10 @@ export default function WebinarDetailPage() {
     }
   }
 
-  async function handleVisibilityChange(sectionKey, checked) {
-    const nextVisibleSections = checked
-      ? [...new Set([...visibleSections, sectionKey])]
-      : visibleSections.filter((key) => key !== sectionKey);
-
-    setVisibleSections(nextVisibleSections);
-    await handleSaveSection("visibility", nextVisibleSections);
-  }
-
-  const filledCount = visibleSections.length;
+  const filledCount = SECTIONS.filter(
+    ({ key }) =>
+      sectionContent[key] && Object.keys(sectionContent[key]).length > 0,
+  ).length;
 
   const ActiveComponent = SECTION_COMPONENTS[activeSection];
   const activeLabel = SECTIONS.find((s) => s.key === activeSection)?.label;
@@ -148,7 +123,7 @@ export default function WebinarDetailPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] bg-[#f4f6fb] pt-4">
+    <div className="h-[calc(100vh-4rem)] pt-4">
       <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,31,75,0.06)] sm:rounded-3xl">
         {/* EDITOR HEADER */}
         <header className="z-10 flex shrink-0 items-center gap-0 border-b border-slate-100 bg-white px-4 py-0 sm:px-6">
@@ -156,7 +131,7 @@ export default function WebinarDetailPage() {
           <div className="flex items-center gap-4 flex-1 py-4">
             <button
               onClick={() => router.back()}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-950 transition hover:bg-blue-100"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e6e0d4] bg-blue-950 text-white transition hover:bg-[#e8dfc8]"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -173,22 +148,6 @@ export default function WebinarDetailPage() {
               </div>
             </div>
           </div>
-
-          {/* Right: progress pill */}
-          <div className="flex items-center gap-3 py-4">
-            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <LayoutTemplate className="h-3.5 w-3.5 text-blue-700" />
-              <span className="text-xs font-semibold text-slate-600">
-                {filledCount} / {SECTIONS.length} sections
-              </span>
-            </div>
-            <div className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-slate-100 sm:block">
-              <div
-                className="h-full rounded-full bg-amber-400 transition-all duration-500"
-                style={{ width: `${(filledCount / SECTIONS.length) * 100}%` }}
-              />
-            </div>
-          </div>
         </header>
 
         {/* BODY */}
@@ -202,7 +161,9 @@ export default function WebinarDetailPage() {
             </div>
             <nav className="flex-1 space-y-0.5 overflow-y-auto p-1 sm:p-2">
               {SECTIONS.map(({ key, label }, index) => {
-                const visible = visibleSections.includes(key);
+                const hasContent =
+                  sectionContent[key] &&
+                  Object.keys(sectionContent[key]).length > 0;
                 const isActive = activeSection === key;
                 return (
                   <button
@@ -226,27 +187,6 @@ export default function WebinarDetailPage() {
                     <span className="hidden flex-1 truncate sm:block">
                       {label}
                     </span>
-                    <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
-                      <input
-                        type="checkbox"
-                        checked={visible}
-                        onChange={(event) =>
-                          handleVisibilityChange(key, event.target.checked)
-                        }
-                        onClick={(event) => event.stopPropagation()}
-                        aria-label={`Display ${label} section`}
-                        className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-                      />
-                      <CheckCircle2
-                        className={`h-4 w-4 transition-colors ${
-                          visible
-                            ? "text-emerald-500"
-                            : isActive
-                              ? "text-white/40"
-                              : "text-slate-300"
-                        }`}
-                      />
-                    </span>
                   </button>
                 );
               })}
@@ -254,12 +194,13 @@ export default function WebinarDetailPage() {
           </aside>
 
           {/* CONTENT AREA */}
-          <main className="flex-1 overflow-y-auto bg-[#f4f6fb]">
+          <main className="flex-1 overflow-y-auto bg-slate-50">
             <div className="mx-auto max-w-3xl p-4 pb-10 sm:p-6 sm:pb-12">
               {ActiveComponent && (
                 <ActiveComponent
-                  key={activeSection}
+                  key={`${id}-${activeSection}`}
                   data={sectionContent[activeSection] || {}}
+                  webinar={webinar}
                   onSave={(data) => handleSaveSection(activeSection, data)}
                   saving={saving}
                 />

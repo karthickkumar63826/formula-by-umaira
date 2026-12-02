@@ -5,19 +5,23 @@ import SectionWrapper from "@/components/admin/SectionWrapper";
 import { Field } from "@/components/admin/Field";
 
 const DEFAULT = {
-  headline: "",
-  steps: [{ title: "", description: "" }],
-  bonuses: [{ title: "", description: "" }],
+  headline: "Five Simple Steps to Your First Serum",
+  steps: [
+    { title: "Register", description: "Reserve your place for ₹999." },
+    { title: "Receive your free kit", description: "The required raw materials and shipping are included." },
+    { title: "Join the live class", description: "Learn with Umaira in Tamil and English." },
+    { title: "Make your serum", description: "Follow the formulation step by step with live guidance." },
+    { title: "Receive your certificate", description: "Complete the masterclass and celebrate your first formulation milestone." },
+  ],
+  bonuses: [],
 };
 
 export default function PostRegistrationSection({ data, onSave, saving }) {
   const [form, setForm] = useState({
     ...DEFAULT,
     ...data,
-    steps: data?.steps?.length ? data.steps : [{ title: "", description: "" }],
-    bonuses: data?.bonuses?.length
-      ? data.bonuses
-      : [{ title: "", description: "" }],
+    steps: data?.steps?.length ? data.steps : DEFAULT.steps,
+    bonuses: data?.bonuses?.length ? data.bonuses : DEFAULT.bonuses,
   });
 
   useEffect(() => {
@@ -26,10 +30,8 @@ export default function PostRegistrationSection({ data, onSave, saving }) {
       ...data,
       steps: data?.steps?.length
         ? data.steps
-        : [{ title: "", description: "" }],
-      bonuses: data?.bonuses?.length
-        ? data.bonuses
-        : [{ title: "", description: "" }],
+        : DEFAULT.steps,
+      bonuses: data?.bonuses?.length ? data.bonuses : DEFAULT.bonuses,
     });
   }, [JSON.stringify(data)]);
 

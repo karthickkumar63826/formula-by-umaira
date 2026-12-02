@@ -11,7 +11,10 @@ import {
   Video,
   BarChart3,
   CheckCircle2,
-  Timer,
+  ArrowUpRight,
+  MessageSquareText,
+  Settings2,
+  Currency,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -25,6 +28,7 @@ export default function WebinarPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   const [editingWebinar, setEditingWebinar] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
@@ -34,16 +38,14 @@ export default function WebinarPage() {
     title: "",
     slug: "",
     status: "DRAFT",
-    price: "",
+    price: "999",
     currency: "INR",
     seat_limit: "",
     start_at: "",
-    duration_minutes: "",
-    whatsapp_community_link: "",
     seo_title: "",
     seo_description: "",
     seo_keywords: "",
-    theme: "PINK",
+    theme: "DEFAULT",
   };
 
   const [form, setForm] = useState(emptyForm);
@@ -56,7 +58,7 @@ export default function WebinarPage() {
     try {
       setLoading(true);
       setError("");
-      const response = await fetch("/api/admin/webinars");
+      const response = await fetch("/api/admin/webinars?limit=100");
       if (!response.ok) throw new Error("Failed to fetch webinars");
       const result = await response.json();
       if (result.success) setWebinars(result.data);
@@ -126,8 +128,6 @@ export default function WebinarPage() {
         currency: form.currency,
         seatLimit: form.seat_limit ? Number(form.seat_limit) : null,
         startAt: form.start_at,
-        durationMinutes: Number(form.duration_minutes),
-        whatsappCommunityLink: form.whatsapp_community_link || null,
         seoTitle: form.seo_title || null,
         seoDescription: form.seo_description || null,
         seoKeywords: form.seo_keywords
@@ -189,14 +189,14 @@ export default function WebinarPage() {
       title: webinar.title || "",
       slug: webinar.slug || "",
       status: webinar.status || "DRAFT",
-      price: webinar.price || "",
+      price:
+        webinar.price ||
+        (webinar.title?.toLowerCase().includes("fast whitening") ? "999" : ""),
       currency: webinar.currency || "INR",
       seat_limit: webinar.seatLimit ?? "",
       start_at: webinar.startAt
         ? new Date(webinar.startAt).toISOString().slice(0, 16)
         : "",
-      duration_minutes: webinar.durationMinutes || "",
-      whatsapp_community_link: webinar.whatsappCommunityLink || "",
       seo_title: webinar.seoTitle || "",
       seo_description: webinar.seoDescription || "",
       seo_keywords: Array.isArray(webinar.seoKeywords)
@@ -232,6 +232,11 @@ export default function WebinarPage() {
       dot: "bg-slate-400",
     },
   };
+  const visibleWebinars = webinars.filter((webinar) =>
+    showArchived
+      ? webinar.status === "ARCHIVED"
+      : webinar.status !== "ARCHIVED",
+  );
 
   return (
     <>
@@ -250,14 +255,44 @@ export default function WebinarPage() {
             <button
               type="button"
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-br from-gray-900 to-gray-950 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5 hover:bg-[#1a3070] active:translate-y-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-950 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#173d31]/15 transition hover:-translate-y-0.5 hover:bg-blue-900 active:translate-y-0"
             >
               <Plus className="h-4 w-4" /> New Webinar
             </button>
           </div>
 
+          <div
+            className="mb-5 flex gap-2"
+            role="tablist"
+            aria-label="Webinar status filter"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!showArchived}
+              onClick={() => setShowArchived(false)}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${!showArchived ? "bg-blue-950 text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+            >
+              Webinars
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showArchived}
+              onClick={() => setShowArchived(true)}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${showArchived ? "bg-blue-950 text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+            >
+              Archived (
+              {
+                webinars.filter((webinar) => webinar.status === "ARCHIVED")
+                  .length
+              }
+              )
+            </button>
+          </div>
+
           {/* CARDS GRID */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="">
             {loading ? (
               Array.from({ length: 8 }).map((_, i) => (
                 <div
@@ -295,28 +330,27 @@ export default function WebinarPage() {
                   Retry
                 </button>
               </div>
-            ) : webinars.length === 0 ? (
+            ) : visibleWebinars.length === 0 ? (
               <div className="col-span-full flex min-h-[400px] flex-col items-center justify-center gap-3 text-center">
-                <img
-                  src="/siteimages/nowebinar.png"
-                  alt="No webinars"
-                  className="h-40 opacity-70"
-                />
                 <p className="text-base font-semibold text-slate-700">
-                  No Webinars Yet
+                  {showArchived ? "No Archived Webinars" : "No Webinars Yet"}
                 </p>
                 <p className="text-sm text-slate-500">
-                  Create your first webinar to get started.
+                  {showArchived
+                    ? "Webinars moved to archived status will appear here."
+                    : "Create your first webinar to get started."}
                 </p>
-                <button
-                  onClick={() => setShowModal(true)}
-                  className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#0f1f4b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3070] transition"
-                >
-                  <Plus className="h-4 w-4" /> New Webinar
-                </button>
+                {!showArchived && (
+                  <button
+                    onClick={() => setShowModal(true)}
+                    className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#0f1f4b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3070] transition"
+                  >
+                    <Plus className="h-4 w-4" /> New Webinar
+                  </button>
+                )}
               </div>
             ) : (
-              webinars.map((webinar) => {
+              visibleWebinars.map((webinar) => {
                 const sc = statusConfig[webinar.status] || statusConfig.DRAFT;
                 let imageUrl = "/siteimages/1.png";
                 try {
@@ -333,124 +367,201 @@ export default function WebinarPage() {
                 return (
                   <div
                     key={webinar.id}
-                    role="link"
-                    tabIndex={webinar.slug ? 0 : undefined}
-                    onClick={() => {
-                      if (webinar.slug)
-                        router.push(`/webinars/${webinar.slug}`);
-                    }}
-                    onKeyDown={(event) => {
-                      if (
-                        webinar.slug &&
-                        (event.key === "Enter" || event.key === " ")
-                      ) {
-                        event.preventDefault();
-                        router.push(`/webinars/${webinar.slug}`);
-                      }
-                    }}
-                    className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-200/80 ${isCompleted ? "opacity-75" : ""}`}
+                    className={`group overflow-hidden rounded-2xl border border-[#e5e9e1] bg-white transition-all duration-300 hover:border-[#cbd5c8] hover:shadow-[0_12px_32px_rgba(38,51,44,0.07)] ${
+                      isCompleted ? "opacity-80" : ""
+                    }`}
                   >
-                    {/* Thumbnail */}
-                    <div className="relative h-44 overflow-hidden bg-slate-100 shrink-0">
-                      <img
-                        src={imageUrl}
-                        alt={webinar.title}
-                        className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${isCompleted ? "grayscale" : ""}`}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                      <div className="absolute top-3 left-3">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${sc.cls}`}
-                        >
+                    {/* Main card content */}
+                    <div className="flex flex-col sm:flex-row">
+                      {/* Webinar image */}
+                      <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-[#eef0e9] sm:aspect-auto sm:w-[220px] lg:w-[250px]">
+                        <img
+                          src={imageUrl}
+                          alt={webinar.title}
+                          className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+                            isCompleted ? "grayscale" : ""
+                          }`}
+                        />
+
+                        <div className="absolute left-3 top-3">
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${sc.dot}`}
-                          />
-                          {webinar.status}
-                        </span>
+                            className={`inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider shadow-sm ${sc.cls}`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${sc.dot}`}
+                            />
+                            {webinar.status}
+                          </span>
+                        </div>
                       </div>
-                      <div className="absolute top-3 right-3">
-                        <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                          {webinar.price
-                            ? `${webinar.currency} ${webinar.price}`
-                            : "Free"}
-                        </span>
-                      </div>
-                      <div className="absolute bottom-0 left-0 right-0 p-3">
-                        <h2 className="line-clamp-2 text-sm font-bold leading-snug text-white">
-                          {webinar.title}
-                        </h2>
+
+                      {/* Webinar details */}
+                      <div className="flex min-w-0 flex-1 flex-col p-5 lg:p-6">
+                        {/* Header */}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#879382]">
+                            Formula by Umaira
+                          </p>
+                        </div>
+
+                        {/* Title */}
+                        <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+                          <h2 className="min-w-0 flex-1 line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-[#26332c] lg:text-xl">
+                            {webinar.title}
+                          </h2>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Link
+                              href={`/admin/webinar/${webinar.id}`}
+                              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-purple-600 to-violet-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
+                            >
+                              <Settings2 size={15} />
+                              Manage
+                            </Link>
+                            <button
+                              type="button"
+                              aria-label="Edit webinar"
+                              title="Edit webinar"
+                              onClick={() => openEdit(webinar)}
+                              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 px-4 text-xs font-bold text-gray-950 shadow-sm transition-all  hover:shadow-md"
+                            >
+                              <Edit size={15} strokeWidth={1.8} /> Edit
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Schedule details */}
+                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f1f4ee] text-[#536e57]">
+                              <CalendarDays size={16} strokeWidth={1.7} />
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-medium text-[#929a91]">
+                                Date
+                              </p>
+                              <p className="text-xs font-semibold text-[#26332c]">
+                                {startDate.toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f1f4ee] text-[#536e57]">
+                              <Clock3 size={16} strokeWidth={1.7} />
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-medium text-[#929a91]">
+                                Start time
+                              </p>
+                              <p className="text-xs font-semibold text-[#26332c]">
+                                {startDate.toLocaleTimeString("en-IN", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                })}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f1f4ee] text-[#536e57]">
+                              <Currency size={16} strokeWidth={1.7} />
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-medium text-[#929a91]">
+                                Price
+                              </p>
+                              <p className="text-xs font-semibold text-[#26332c]">
+                                {webinar.price
+                                  ? `${webinar.currency} ${webinar.price}`
+                                  : "Complimentary"}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f1f4ee] text-[#536e57]">
+                              <Users size={16} strokeWidth={1.7} />
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-medium text-[#929a91]">
+                                Capacity
+                              </p>
+                              <p className="text-xs font-semibold text-[#26332c]">
+                                {webinar.seatLimit
+                                  ? `${webinar.seatLimit} seats`
+                                  : "Unlimited"}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Body */}
-                    <div className="flex flex-1 flex-col p-4 gap-3">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-                          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                          <div className="min-w-0">
-                            <p className="text-[10px] text-slate-400 font-medium">
-                              Date
+                    {/* Action footer */}
+
+                    {/* Action footer */}
+                    <div className="border-t border-[#E3EAE6] bg-[#F7F9F7] px-5 py-4 lg:px-6">
+                      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                        {/* Webinar reference */}
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F3F0] text-[#176B68]">
+                            <CalendarDays size={16} strokeWidth={1.8} />
+                          </div>
+
+                          <div>
+                            <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#81918B]">
+                              Webinar reference
                             </p>
-                            <p className="truncate text-xs font-semibold text-slate-700">
-                              {startDate.toLocaleDateString("en-IN", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              })}
+                            <p className="mt-0.5 text-xs font-bold tracking-wide text-[#243B38]">
+                              #{webinar.id}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-                          <Clock3 className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                          <div className="min-w-0">
-                            <p className="text-[10px] text-slate-400 font-medium">
-                              Time
-                            </p>
-                            <p className="text-xs font-semibold text-slate-700">
-                              {startDate.toLocaleTimeString("en-IN", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                hour12: true,
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
 
-                      <div className="flex items-center justify-between rounded-xl bg-indigo-50 border border-indigo-100 px-3 py-2.5">
-                        <div className="flex items-center gap-2">
-                          <Users className="h-3.5 w-3.5 text-indigo-500" />
-                          <span className="text-xs font-semibold text-indigo-700">
-                            {webinar.seatLimit
-                              ? `${webinar.seatLimit} seats`
-                              : "Unlimited"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Timer className="h-3.5 w-3.5 text-indigo-400" />
-                          <span className="text-xs font-medium text-indigo-600">
-                            {webinar.durationMinutes} min
-                          </span>
-                        </div>
-                      </div>
+                        {/* Action buttons */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {/* Registrations */}
+                          <Link
+                            href={`/admin/webinar/${webinar.id}/registrations`}
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
+                          >
+                            <Users size={15} />
+                            Registrations
+                          </Link>
 
-                      <div className="mt-auto flex gap-2">
-                        <Link
-                          href={`/admin/webinar/${webinar.id}`}
-                          onClick={(event) => event.stopPropagation()}
-                          className="flex flex-1 items-center justify-center rounded-xl bg-linear-to-br from-mist-900 to-mist-700 py-2.5 text-xs font-bold text-white transition hover:bg-[#1a3070]"
-                        >
-                          Manage Content
-                        </Link>
-                        <button
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            openEdit(webinar);
-                          }}
-                          className="flex items-center justify-center rounded-xl border border-slate-200 bg-linear-to-br from-slate-50 to-slate-100 px-3 py-2.5 text-slate-600 transition hover:bg-slate-100 hover:border-slate-300"
-                        >
-                          <Edit className="h-3.5 w-3.5" />
-                        </button>
+                          {/* Enquiries */}
+                          <Link
+                            href={`/admin/webinar/${webinar.id}/enquiries`}
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
+                          >
+                            <MessageSquareText size={15} />
+                            Enquiries
+                          </Link>
+
+                          {/* Preview */}
+                          <button
+                            type="button"
+                            disabled={!webinar.slug}
+                            onClick={() => {
+                              if (webinar.slug) {
+                                window.open(
+                                  `/webinars/${webinar.slug}`,
+                                  "_blank",
+                                  "noopener,noreferrer",
+                                );
+                              }
+                            }}
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-green-600 to-green-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
+                          >
+                            <ArrowUpRight size={15} />
+                            Preview
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>

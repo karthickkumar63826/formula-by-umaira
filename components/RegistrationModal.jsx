@@ -2,14 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  ArrowRight,
-  Check,
-  LoaderCircle,
-  MessageCircle,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { ArrowRight, Check, LoaderCircle, ShieldCheck, X } from "lucide-react";
 
 const GOAL_OPTIONS = [
   "Build practical skills",
@@ -20,10 +13,53 @@ const GOAL_OPTIONS = [
 
 const INITIAL_FORM = {
   fullName: "",
+  mobileNumber: "",
   whatsappNumber: "",
+  email: "",
+  deliveryAddress: "",
+  city: "",
+  state: "",
+  postalCode: "",
   experienceLevel: "",
   goals: [],
 };
+
+function RegistrationField({
+  label,
+  name,
+  value,
+  onChange,
+  type = "text",
+  required = true,
+  autoComplete,
+  placeholder,
+  inputMode,
+  maxLength,
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-[15px] font-medium text-[var(--webinar-text)]"
+      >
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        required={required}
+        value={value}
+        onChange={onChange}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        inputMode={inputMode}
+        maxLength={maxLength}
+        className="h-12 w-full rounded-xl border border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-3.5 text-sm text-[var(--webinar-text)] outline-none transition placeholder:text-[var(--webinar-muted-text)] focus:border-[var(--webinar-secondary)] focus:ring-2 focus:ring-[var(--webinar-secondary)]/10"
+      />
+    </div>
+  );
+}
 
 function formatPrice(price) {
   const value = Number(price);
@@ -44,7 +80,6 @@ export default function RegistrationModal({
   onClose,
   themeVariables,
   price,
-  whatsappCommunityLink,
   startAt,
 }) {
   const [mounted, setMounted] = useState(false);
@@ -185,6 +220,7 @@ export default function RegistrationModal({
         },
         body: JSON.stringify({
           ...form,
+          whatsappNumber: form.whatsappNumber || form.mobileNumber,
           slug,
         }),
       });
@@ -210,18 +246,14 @@ export default function RegistrationModal({
       }
 
       /*
-       * Create PhonePe payment
+       * Create Razorpay order
        */
       setStatus("initiating_payment");
 
       const payRes = await fetch("/api/payment/create", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          registrationId,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ registrationId }),
       });
 
       const payData = await payRes.json();
@@ -230,13 +262,38 @@ export default function RegistrationModal({
         throw new Error(payData.message || "Payment initiation failed");
       }
 
-      const checkoutUrl = payData.data?.checkoutUrl;
+      const { razorpayOrderId, keyId, amount, currency } = payData.data;
 
-      if (!checkoutUrl) {
-        throw new Error("No checkout URL received.");
+      if (!razorpayOrderId || !keyId) {
+        throw new Error("Invalid payment response.");
       }
 
-      window.location.href = checkoutUrl;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => {
+          const options = {
+            key: keyId,
+            amount: Math.round(Number(amount) * 100),
+            currency: currency || "INR",
+            order_id: razorpayOrderId,
+            name: "Formula by Umaira",
+            description: "Webinar Registration",
+            theme: { color: "#173D31" },
+            handler: () => {
+              window.location.href = `/payment/return?orderId=${encodeURIComponent(payData.data.merchantOrderId)}`;
+            },
+            modal: {
+              ondismiss: () => reject(new Error("Payment cancelled")),
+            },
+          };
+          const rzp = new window.Razorpay(options);
+          rzp.open();
+          resolve();
+        };
+        script.onerror = () => reject(new Error("Failed to load payment SDK"));
+        document.body.appendChild(script);
+      });
     } catch (submitError) {
       console.error("Registration error:", submitError);
 
@@ -292,7 +349,8 @@ export default function RegistrationModal({
           relative
           flex
           w-full
-          max-w-[500px]
+      max-w-3xl
+      max-h-[92vh]
           flex-col
           overflow-hidden
           border
@@ -300,6 +358,7 @@ export default function RegistrationModal({
           bg-[var(--webinar-surface)]
           shadow-[0_24px_80px_rgba(0,0,0,0.22)]
           sm:max-h-[calc(100vh-48px)]
+          rounded-3xl
         "
         onMouseDown={(event) => {
           event.stopPropagation();
@@ -385,55 +444,24 @@ export default function RegistrationModal({
               details and updates with you.
             </p>
 
-            {whatsappCommunityLink ? (
-              <a
-                href={whatsappCommunityLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  mt-7
-                  flex
-                  w-full
-                  items-center
-                  justify-center
-                  gap-2
-                  rounded-lg
-                  bg-[#25D366]
-                  px-5
-                  py-3
-                  text-sm
-                  font-semibold
-                  text-white
-                  transition
-                  hover:brightness-95
-                "
-              >
-                <MessageCircle className="h-4 w-4" />
-
-                <span>Join WhatsApp Community</span>
-
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                className="
-                  mt-7
-                  rounded-lg
-                  bg-[var(--webinar-primary)]
-                  px-7
-                  py-3
-                  text-sm
-                  font-semibold
-                  text-white
-                  transition
-                  hover:opacity-90
-                "
-              >
-                Done
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="
+                mt-7
+                rounded-lg
+                bg-[var(--webinar-primary)]
+                px-7
+                py-3
+                text-sm
+                font-semibold
+                text-white
+                transition
+                hover:opacity-90
+              "
+            >
+              Done
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
@@ -458,7 +486,7 @@ export default function RegistrationModal({
                   font-semibold
                   uppercase
                   tracking-[0.08em]
-                  text-[var(--webinar-secondary)]
+                  text-[var(--webinar-primary)]
                 "
               >
                 Webinar registration
@@ -506,7 +534,7 @@ export default function RegistrationModal({
                     className="
                       mb-2
                       block
-                      text-[13px]
+                      text-[15px]
                       font-medium
                       text-[var(--webinar-text)]
                     "
@@ -546,16 +574,16 @@ export default function RegistrationModal({
 
                 <div>
                   <label
-                    htmlFor="whatsappNumber"
+                    htmlFor="mobileNumber"
                     className="
                       mb-2
                       block
-                      text-[13px]
+                      text-[15px]
                       font-medium
                       text-[var(--webinar-text)]
                     "
                   >
-                    WhatsApp number
+                    Mobile number
                   </label>
 
                   <div className="flex">
@@ -579,11 +607,11 @@ export default function RegistrationModal({
                     </div>
 
                     <input
-                      id="whatsappNumber"
-                      name="whatsappNumber"
+                      id="mobileNumber"
+                      name="mobileNumber"
                       type="tel"
                       required
-                      value={form.whatsappNumber}
+                      value={form.mobileNumber}
                       onChange={handleChange}
                       maxLength={20}
                       inputMode="tel"
@@ -611,12 +639,76 @@ export default function RegistrationModal({
                   </div>
                 </div>
 
+                <RegistrationField
+                  label="WhatsApp number (if different)"
+                  name="whatsappNumber"
+                  value={form.whatsappNumber}
+                  onChange={handleChange}
+                  type="tel"
+                  required={false}
+                  autoComplete="tel-national"
+                  placeholder="Leave blank if same as mobile"
+                />
+                <RegistrationField
+                  label="Email address"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                />
+                <div>
+                  <label
+                    htmlFor="deliveryAddress"
+                    className="mb-2 block text-[13px] font-medium text-[var(--webinar-text)]"
+                  >
+                    Complete delivery address
+                  </label>
+                  <textarea
+                    id="deliveryAddress"
+                    name="deliveryAddress"
+                    required
+                    value={form.deliveryAddress}
+                    onChange={handleChange}
+                    autoComplete="street-address"
+                    rows={3}
+                    placeholder="House / flat, street, area, landmark"
+                    className="w-full resize-y rounded-xl border border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-3.5 py-3 text-sm text-[var(--webinar-text)] outline-none transition placeholder:text-[var(--webinar-muted-text)] focus:border-[var(--webinar-secondary)] focus:ring-2 focus:ring-[var(--webinar-secondary)]/10"
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <RegistrationField
+                    label="City"
+                    name="city"
+                    value={form.city}
+                    onChange={handleChange}
+                    autoComplete="address-level2"
+                  />
+                  <RegistrationField
+                    label="State"
+                    name="state"
+                    value={form.state}
+                    onChange={handleChange}
+                    autoComplete="address-level1"
+                  />
+                  <RegistrationField
+                    label="PIN code"
+                    name="postalCode"
+                    value={form.postalCode}
+                    onChange={handleChange}
+                    autoComplete="postal-code"
+                    inputMode="numeric"
+                    maxLength={6}
+                  />
+                </div>
+
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <label
                       htmlFor="experienceLevel"
                       className="
-                        text-[13px]
+                        text-[15px]
                         font-medium
                         text-[var(--webinar-text)]
                       "
@@ -667,7 +759,7 @@ export default function RegistrationModal({
                     <div className="flex items-center justify-between">
                       <legend
                         className="
-                          text-[13px]
+                          text-[15px]
                           font-medium
                           text-[var(--webinar-text)]
                         "
@@ -841,7 +933,7 @@ export default function RegistrationModal({
                 >
                   {isFree
                     ? "Your information is kept private"
-                    : "Secure payment powered by PhonePe"}
+                    : "Secure payment powered by Razorpay"}
                 </span>
               </div>
             </div>

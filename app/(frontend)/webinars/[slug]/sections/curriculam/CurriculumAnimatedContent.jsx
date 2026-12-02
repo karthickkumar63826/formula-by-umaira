@@ -93,8 +93,9 @@ export default function CurriculumAnimatedContent({ headline, items = [] }) {
             <motion.article
               key={index}
               variants={fadeUp}
-              className="group relative border-b border-[var(--webinar-border)] py-6 sm:py-7"
+              className="group relative grid gap-5 border-b border-[var(--webinar-border)] py-6 sm:py-7 lg:grid-cols-[180px_1fr] lg:gap-8"
             >
+              {item.imageUrl && <img src={item.imageUrl} alt={item.title} className="aspect-[4/3] w-full rounded-xl border border-[var(--webinar-border)] object-cover" />}
               <div className="grid gap-5 lg:grid-cols-12 lg:gap-8">
                 {/* ================= MODULE NUMBER ================= */}
 

@@ -8,22 +8,7 @@ export default function WebinarDifferenceSection({ data }) {
   if (!headline && !validParagraphs.length) return null;
 
   return (
-    <section className="relative isolate overflow-hidden px-4 py-16 sm:py-20 lg:py-24">
-      {/* ================= BACKGROUND ================= */}
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-20"
-        style={{
-          background: `
-            linear-gradient(
-              135deg,
-              var(--webinar-primary) 0%,
-              var(--webinar-secondary) 100%
-            )
-          `,
-        }}
-      />
+    <section className="relative isolate overflow-hidden border-y border-white/15 bg-[var(--webinar-primary)] px-4 py-16 shadow-[inset_0_1px_0_rgba(255,255,255,.12)] sm:py-20 lg:py-28">
 
       {/* ================= BACKGROUND DECORATION ================= */}
 
@@ -46,26 +31,6 @@ export default function WebinarDifferenceSection({ data }) {
         <div className="absolute left-[12%] top-0 h-full w-px bg-white/[0.06]" />
 
         <div className="absolute right-[12%] top-0 h-full w-px bg-white/[0.06]" />
-
-        {/* Grid */}
-
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: `
-              linear-gradient(
-                rgba(255,255,255,0.8) 1px,
-                transparent 1px
-              ),
-              linear-gradient(
-                90deg,
-                rgba(255,255,255,0.8) 1px,
-                transparent 1px
-              )
-            `,
-            backgroundSize: "48px 48px",
-          }}
-        />
 
         {/* Background word */}
 

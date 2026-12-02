@@ -1,378 +1,231 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, Check, Users, Sparkles } from "lucide-react";
+import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import {
+  ArrowUpRight,
+  Check,
+  FlaskConical,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import Image from "next/image";
+import { useEffect } from "react";
 
 const easing = [0.22, 1, 0.36, 1];
-
-const fadeUp = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
-
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.7,
-      ease: easing,
-    },
-  },
-};
-
-const stagger = {
-  hidden: {},
-
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
+const AUDIENCE_IMAGES = [
+  "/siteimages/who/skincare.webp",
+  "/siteimages/who/gettyimages-1449552590-612x612.jpg",
+  "/siteimages/who/students.webp",
+  "/siteimages/who/working.webp",
+  "/siteimages/who/entruperner.webp",
+  "/siteimages/who/formulators.webp",
+];
 
 export default function TargetAudienceAnimatedContent({
   headline,
   items = [],
   paragraphs = [],
 }) {
-  const validItems = items.filter(Boolean);
+  const validItems = items.filter(
+    (item) => typeof item === "string" || item?.title || item?.description,
+  );
   const validParagraphs = paragraphs.filter(Boolean);
+  const carouselControls = useAnimationControls();
+  const prefersReducedMotion = useReducedMotion();
+  const carouselCopies =
+    prefersReducedMotion || validItems.length < 2 ? [0] : [0, 1];
+
+  useEffect(() => {
+    if (prefersReducedMotion || validItems.length < 2) return;
+
+    carouselControls.start({
+      x: "-50%",
+      transition: {
+        duration: Math.max(30, validItems.length * 6),
+        ease: "linear",
+        repeat: Infinity,
+      },
+    });
+
+    return () => carouselControls.stop();
+  }, [carouselControls, prefersReducedMotion, validItems.length]);
+
+  function resumeCarousel() {
+    if (prefersReducedMotion || validItems.length < 2) return;
+    carouselControls.start({
+      x: "-50%",
+      transition: {
+        duration: Math.max(30, validItems.length * 6),
+        ease: "linear",
+        repeat: Infinity,
+      },
+    });
+  }
 
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.15,
+      viewport={{ once: true, amount: 0.12 }}
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren: 0.08 } },
       }}
-      variants={stagger}
       className="relative"
     >
-      {/* =====================================================
-          HEADER
-      ====================================================== */}
-
-      <motion.div
-        variants={fadeUp}
-        className="relative grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12"
+      <motion.header
+        variants={{
+          hidden: { opacity: 0, y: 20 },
+          visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.55, ease: easing },
+          },
+        }}
+        className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end mx-auto max-w-6xl"
       >
-        {/* LEFT LABEL */}
-
-        <div className="lg:col-span-8">
+        <div className="">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--webinar-secondary)]/60 bg-[var(--webinar-surface)] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--webinar-primary)] sm:text-xs">
+            <Users className="h-4 w-4 text-[var(--webinar-primary)]" />
+            Who it&apos;s for
+          </span>
           {headline && (
-            <h2 className="max-w-3xl text-2xl font-semibold leading-[1.2] tracking-[-0.035em] text-[var(--webinar-text)] sm:text-3xl lg:text-[2.15rem]">
+            <h2 className="mt-5 max-w-3xl text-2xl font-black leading-tight tracking-[-0.035em] text-[var(--webinar-text)] sm:text-3xl lg:text-4xl">
               {headline}
             </h2>
           )}
         </div>
 
-        <div className="lg:col-span-2">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-9 bg-[var(--webinar-secondary)]" />
-
-            <span className="text-[9px] font-bold uppercase tracking-[0.26em] text-[var(--webinar-secondary)]">
-              Who It's For
-            </span>
-          </div>
+        <div className="flex items-center gap-3 border-l-2 border-[var(--webinar-secondary)] pl-4 text-sm font-semibold leading-6 text-[var(--webinar-muted-text)] lg:max-w-52">
+          <FlaskConical className="h-5 w-5 shrink-0 text-[var(--webinar-primary)]" />
+          A welcoming start, whatever your background.
         </div>
-
-        {/* HEADLINE */}
-      </motion.div>
-
-      {/* =====================================================
-          DIVIDER
-      ====================================================== */}
-
-      <motion.div variants={fadeUp} className="mt-9 flex items-center gap-3">
-        <span className="h-px flex-1 bg-[var(--webinar-border)]" />
-
-        <span className="h-1.5 w-1.5 rounded-full bg-[var(--webinar-secondary)]" />
-
-        <span className="h-px w-16 bg-[var(--webinar-border)]" />
-      </motion.div>
-
-      {/* =====================================================
-          AUDIENCE AREA
-      ====================================================== */}
+      </motion.header>
 
       {validItems.length > 0 && (
-        <motion.div
-          variants={stagger}
-          className="mt-10 grid gap-5 lg:grid-cols-12"
+        <div
+          className={`relative mt-9 py-2 lg:mt-12 ${prefersReducedMotion || validItems.length < 2 ? "overflow-x-auto" : "overflow-hidden"}`}
+          onPointerEnter={() => carouselControls.stop()}
+          onPointerLeave={resumeCarousel}
+          onFocusCapture={() => carouselControls.stop()}
+          onBlurCapture={resumeCarousel}
+          role="region"
+          aria-roledescription="carousel"
+          tabIndex={0}
+          aria-label="Audience examples carousel. Hover or focus to pause."
         >
-          {/* =================================================
-              FEATURE PANEL
-          ================================================== */}
-
           <motion.div
-            variants={fadeUp}
-            className="relative overflow-hidden lg:col-span-4"
+            className="flex w-max gap-0"
+            animate={carouselControls}
+            initial={{ x: 0 }}
           >
-            <div
-              className="relative flex h-full min-h-[260px] flex-col justify-between overflow-hidden px-7 py-8 sm:px-8"
-              style={{
-                background: `
-                  linear-gradient(
-                    145deg,
-                    var(--webinar-primary),
-                    var(--webinar-secondary)
-                  )
-                `,
-              }}
-            >
-              {/* DECORATION */}
-
+            {carouselCopies.map((copy) => (
               <div
-                aria-hidden="true"
-                className="absolute -right-20 -top-20 h-56 w-56 rounded-full border border-white/10"
-              />
-
-              <div
-                aria-hidden="true"
-                className="absolute -bottom-24 -left-20 h-56 w-56 rounded-full border border-white/10"
-              />
-
-              <div
-                aria-hidden="true"
-                className="absolute right-7 top-0 h-full w-px bg-white/10"
-              />
-
-              {/* TOP */}
-
-              <div className="relative">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10">
-                    <Users className="h-4 w-4 text-[var(--webinar-accent)]" />
-                  </span>
-
-                  <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-white/60">
-                    Designed For You
-                  </span>
-                </div>
-
-                <div className="mt-8 max-w-xs">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
-                    Inside this masterclass
-                  </span>
-
-                  <h3 className="mt-3 text-xl font-semibold leading-[1.3] tracking-[-0.025em] text-white">
-                    Find out whether this experience matches where you are right
-                    now.
-                  </h3>
-                </div>
-              </div>
-
-              {/* BOTTOM */}
-
-              <div className="relative flex items-center gap-3 border-t border-white/15 pt-6">
-                <Sparkles className="h-4 w-4 text-[var(--webinar-accent)]" />
-
-                <span className="text-xs leading-relaxed text-white/65">
-                  Built for people ready to move forward with clarity.
-                </span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* =================================================
-              AUDIENCE LIST
-          ================================================== */}
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
-            {validItems.map((item, index) => (
-              <motion.div
-                key={index}
-                variants={fadeUp}
-                className="group relative overflow-hidden border border-[var(--webinar-border)] bg-[var(--webinar-surface)] transition-all duration-500 hover:-translate-y-1 hover:border-[var(--webinar-secondary)]"
+                key={copy}
+                className="flex shrink-0 gap-4 pr-4"
+                aria-hidden={copy === 1}
               >
-                {/* TOP ACCENT */}
+                {validItems.map((item, index) => {
+                  const title = typeof item === "string" ? item : item.title;
+                  const description =
+                    typeof item === "string" ? "" : item.description;
 
-                <div
-                  className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, var(--webinar-secondary), var(--webinar-accent))",
-                  }}
-                />
+                  return (
+                    <motion.article
+                      key={`${title}-${index}`}
+                      variants={{
+                        hidden: { opacity: 0, y: 22 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: { duration: 0.5, ease: easing },
+                        },
+                      }}
+                      whileHover={{ y: -6 }}
+                      className="group relative flex min-h-[27rem] w-[min(82vw,21rem)] shrink-0 flex-col overflow-hidden rounded-[1.5rem] border border-[var(--webinar-border)] bg-[var(--webinar-surface)] transition-all duration-300 hover:border-[var(--webinar-secondary)]/60 hover:shadow-[0_18px_40px_rgba(15,20,23,0.10)] sm:w-[22rem]"
+                    >
+                      {/* Image section */}
+                      <div className="relative h-52 shrink-0 overflow-hidden">
+                        {AUDIENCE_IMAGES[index] ? (
+                          <Image
+                            src={AUDIENCE_IMAGES[index]}
+                            alt={title}
+                            fill
+                            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-110"
+                          />
+                        ) : (
+                          <div className="h-full w-full bg-[var(--webinar-secondary)]/10" />
+                        )}
 
-                <div className="flex h-full min-h-[130px] flex-col justify-between p-5 sm:p-6">
-                  {/* TOP */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-bold tracking-[0.18em] text-[var(--webinar-secondary)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                        <span className="absolute bottom-4 left-5 text-xs font-bold uppercase tracking-[0.2em] text-white/90">
+                          Who this is for
+                        </span>
 
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--webinar-border)] bg-[var(--webinar-surface-alt)] transition-all duration-300 group-hover:border-[var(--webinar-secondary)]">
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--webinar-secondary)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </div>
+                        <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/20 text-xs font-bold text-white backdrop-blur-md">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </div>
 
-                  {/* TEXT */}
+                      {/* Content section */}
+                      <div className="flex flex-1 flex-col p-5 sm:p-6">
+                        <div className="mb-4 h-1 w-10 rounded-full bg-[var(--webinar-secondary)] transition-all duration-300 group-hover:w-16" />
 
-                  <div className="mt-6 flex gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--webinar-surface-alt)]">
-                      <Check className="h-3 w-3 text-[var(--webinar-secondary)]" />
-                    </span>
+                        <h3 className="text-xl font-extrabold leading-snug tracking-tight text-[var(--webinar-text)]">
+                          {title}
+                        </h3>
 
-                    <p className="text-sm font-medium leading-[1.65] text-[var(--webinar-text)]">
-                      {item}
-                    </p>
-                  </div>
-                </div>
+                        {description && (
+                          <p className="mt-3 text-sm leading-7 text-[var(--webinar-muted-text)]">
+                            {description}
+                          </p>
+                        )}
 
-                {/* BACKGROUND NUMBER */}
+                        <div className="mt-auto flex items-center justify-between border-t border-[var(--webinar-border)] pt-5">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--webinar-muted-text)]">
+                            Perfect for you
+                          </span>
 
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-5 -right-2 text-7xl font-semibold leading-none tracking-[-0.08em] text-[var(--webinar-primary)] opacity-[0.035]"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </motion.div>
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--webinar-secondary)]/15 text-[var(--webinar-primary)] transition-all duration-300 group-hover:bg-[var(--webinar-secondary)] group-hover:translate-x-1">
+                            <ArrowUpRight size={16} />
+                          </span>
+                        </div>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
             ))}
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       )}
-
-      {/* =====================================================
-          BOTTOM SUPPORTING CONTENT
-      ====================================================== */}
 
       {validParagraphs.length > 0 && (
         <motion.div
-          variants={fadeUp}
-          className="relative mt-14 overflow-hidden border border-[var(--webinar-border)]"
+          variants={{
+            hidden: { opacity: 0, y: 16 },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.45, ease: easing },
+            },
+          }}
+          className="mt-7 mx-auto max-w-6xl flex gap-4 rounded-2xl border border-[var(--webinar-secondary)]/50 bg-[var(--webinar-surface)] px-5 py-5 sm:px-7"
         >
-          {/* ================= BACKGROUND ACCENT ================= */}
-
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: `
-          linear-gradient(
-            135deg,
-            var(--webinar-surface-alt),
-            var(--webinar-surface)
-          )
-        `,
-            }}
-          />
-
-          {/* Decorative line */}
-
-          <div
-            aria-hidden="true"
-            className="absolute left-0 top-0 h-full w-[3px]"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--webinar-secondary), var(--webinar-accent), transparent)",
-            }}
-          />
-
-          {/* Background decoration */}
-
-          <div
-            aria-hidden="true"
-            className="absolute -right-20 -top-20 h-56 w-56 rounded-full border border-[var(--webinar-border)] opacity-60"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 right-[18%] top-0 w-px bg-[var(--webinar-border)] opacity-40"
-          />
-
-          <div className="relative grid lg:grid-cols-[0.9fr_2fr]">
-            {/* ================= LEFT PANEL ================= */}
-
-            <div className="relative border-b border-[var(--webinar-border)] p-7 sm:p-8 lg:border-b-0 lg:border-r">
-              <div className="flex h-full flex-col justify-between">
-                <div>
-                  {/* Small indicator */}
-
-                  <div className="flex items-center gap-3">
-                    <span className="relative flex h-8 w-8 items-center justify-center">
-                      <span className="absolute h-8 w-8 rounded-full border border-[var(--webinar-secondary)]/30" />
-
-                      <span className="h-2 w-2 rounded-full bg-[var(--webinar-accent)]" />
-                    </span>
-
-                    <span className="text-[9px] font-bold uppercase tracking-[0.24em] text-[var(--webinar-secondary)]">
-                      A Good Fit If
-                    </span>
-                  </div>
-
-                  <p className="mt-6 max-w-xs text-sm leading-[1.75] text-[var(--webinar-muted-text)]">
-                    This is designed for people who recognize themselves
-                    somewhere in the following.
-                  </p>
-                </div>
-
-                {/* Bottom number */}
-
-                <span
-                  aria-hidden="true"
-                  className="mt-10 block text-[3.5rem] font-semibold leading-none tracking-[-0.07em] text-[var(--webinar-primary)] opacity-[0.06]"
-                >
-                  01
-                </span>
-              </div>
-            </div>
-
-            {/* ================= RIGHT CONTENT ================= */}
-
-            <motion.div
-              variants={stagger}
-              className="relative divide-y divide-[var(--webinar-border)]"
-            >
-              {validParagraphs.map((paragraph, index) => (
-                <motion.div
-                  key={index}
-                  variants={fadeUp}
-                  className="group relative grid gap-4 px-7 py-6 transition-colors duration-300 hover:bg-[var(--webinar-surface-alt)] sm:grid-cols-[42px_1fr] sm:px-8"
-                >
-                  {/* NUMBER */}
-
-                  <div className="flex items-start">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--webinar-border)] text-[9px] font-bold tracking-[0.12em] text-[var(--webinar-secondary)] transition-all duration-300 group-hover:border-[var(--webinar-secondary)] group-hover:bg-[var(--webinar-secondary)] group-hover:text-white">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-
-                  {/* TEXT */}
-
-                  <div className="relative pr-8">
-                    <p
-                      className={`text-sm leading-[1.8] ${
-                        index === 0
-                          ? "font-medium text-[var(--webinar-text)]"
-                          : "text-[var(--webinar-muted-text)]"
-                      }`}
-                    >
-                      {paragraph}
-                    </p>
-
-                    {/* Hover arrow */}
-
-                    <span className="absolute right-0 top-1 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
-                      <span className="text-sm text-[var(--webinar-secondary)]">
-                        →
-                      </span>
-                    </span>
-                  </div>
-
-                  {/* Hover accent */}
-
-                  <div
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-0 top-0 w-[2px] scale-y-0 bg-[var(--webinar-secondary)] transition-transform duration-300 group-hover:scale-y-100"
-                  />
-                </motion.div>
-              ))}
-            </motion.div>
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--webinar-primary)] text-[var(--webinar-secondary)]">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div className="space-y-2">
+            {validParagraphs.map((paragraph, index) => (
+              <p
+                key={index}
+                className="text-sm leading-6 text-[var(--webinar-muted-text)] sm:text-base"
+              >
+                {paragraph}
+              </p>
+            ))}
           </div>
         </motion.div>
       )}

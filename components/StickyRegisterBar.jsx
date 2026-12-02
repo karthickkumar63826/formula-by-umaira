@@ -1,40 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MessageSquare } from "lucide-react";
 import RegistrationModal from "@/components/RegistrationModal";
+import EnquiryModal from "@/components/EnquiryModal";
 
 export default function StickyRegisterBar({
   slug,
   price,
   currency = "INR",
   themeVariables,
-  whatsappCommunityLink,
   startAt,
 }) {
   const [show, setShow] = useState(false);
   const [registrationVisible, setRegistrationVisible] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-
-  const [countdown, setCountdown] = useState(null);
-
-  function getCountdownParts(startDate) {
-    if (!startDate) return null;
-
-    const target = new Date(startDate).getTime();
-
-    if (Number.isNaN(target)) return null;
-
-    const difference = Math.max(0, target - Date.now());
-
-    return {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / (1000 * 60)) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-      isLive: difference === 0,
-    };
-  }
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
 
   const isFree = !price || Number(price) <= 0;
 
@@ -61,26 +42,6 @@ export default function StickyRegisterBar({
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-
-  useEffect(() => {
-    if (!startAt) {
-      setCountdown(null);
-      return;
-    }
-
-    // First client-side calculation
-    const updateCountdown = () => {
-      setCountdown(getCountdownParts(startAt));
-    };
-
-    updateCountdown();
-
-    const interval = window.setInterval(updateCountdown, 1000);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [startAt]);
 
   /* =========================================================
      REGISTER SECTION OBSERVER
@@ -129,85 +90,33 @@ export default function StickyRegisterBar({
         }`}
       >
         <div className="mx-auto max-w-4xl">
-          {/* GRADIENT BAR */}
-
-          <div className="relative overflow-hidden rounded-lg  bg-linear-360 from-[var(--webinar-primary)] to-[var(--webinar-secondary)] shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
-            {" "}
-            {/* SUBTLE LIGHT */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/[0.03] via-white/[0.10] to-transparent" />
+          <div className="relative overflow-hidden rounded-2xl bg-[var(--webinar-primary)] shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
             {/* CONTENT */}
-            <div className="relative flex items-center justify-between gap-3 px-3 py-3 sm:gap-5 sm:px-5 sm:py-4">
+            <div className="relative flex items-center justify-between gap-2 px-2 py-2 sm:gap-5 sm:px-5 sm:py-4">
+              <div className="hidden min-w-0 flex-1 items-center gap-2 text-white sm:flex">
+                {!isFree && (
+                  <span className="hidden rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-extrabold uppercase tracking-wide sm:inline">
+                    {formattedPrice} only
+                  </span>
+                )}
+                <span className="text-[10px] font-bold uppercase tracking-[.12em] sm:text-xs">
+                  Free kit included{" "}
+                  <span className="hidden sm:inline">| shipping included</span>
+                </span>
+              </div>
+
               {/* =================================================
-                  COUNTDOWN
+                  ENQUIRY BUTTON
               ================================================= */}
 
-              <div className="flex min-w-0 flex-1 items-center">
-                {countdown?.isLive ? (
-                  <div className="flex items-center gap-2.5 rounded-sm bg-white/10 px-3 py-2 backdrop-blur-md sm:px-4">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="absolute inset-0 animate-ping rounded-full bg-white/70" />
-
-                      <span className="relative h-2.5 w-2.5 rounded-full bg-white" />
-                    </span>
-
-                    <span className="text-xs font-bold tracking-[0.12em] text-white sm:text-sm">
-                      LIVE NOW
-                    </span>
-                  </div>
-                ) : countdown ? (
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    {/* LABEL */}
-
-                    <span className="hidden text-[9px] font-bold uppercase tracking-[0.2em] text-white/70 sm:block">
-                      Starts in
-                    </span>
-
-                    {/* SEPARATOR */}
-
-                    <div className="hidden h-8 w-px bg-white/20 sm:block" />
-
-                    {/* COUNTDOWN */}
-
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      {[
-                        {
-                          value: countdown.days,
-                          label: "DAYS",
-                        },
-                        {
-                          value: countdown.hours,
-                          label: "HRS",
-                        },
-                        {
-                          value: countdown.minutes,
-                          label: "MIN",
-                        },
-                        {
-                          value: countdown.seconds,
-                          label: "SEC",
-                        },
-                      ].map((item) => (
-                        <div
-                          key={item.label}
-                          className="flex h-[46px] w-[44px] flex-col items-center justify-center rounded-[10px] border border-white/15 bg-black/10 backdrop-blur-md sm:h-[52px] sm:w-[52px]"
-                        >
-                          <span className="text-[15px] font-bold tabular-nums leading-none tracking-[-0.03em] text-white sm:text-[17px]">
-                            {String(item.value).padStart(2, "0")}
-                          </span>
-
-                          <span className="mt-1 text-[6px] font-bold uppercase tracking-[0.12em] text-white/50 sm:text-[7px]">
-                            {item.label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  // Empty placeholder during hydration.
-                  // Prevents server/client mismatch.
-                  <div className="h-[46px] w-[180px] sm:h-[52px]" />
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => setEnquiryOpen(true)}
+                className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-2 py-2 text-[10px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:min-w-fit sm:flex-none sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+              >
+                <MessageSquare className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">Talk to a counsellor</span>
+              </button>
 
               {/* =================================================
                   REGISTER BUTTON
@@ -216,27 +125,23 @@ export default function StickyRegisterBar({
               <button
                 type="button"
                 onClick={handleRegister}
-                className="group relative flex min-h-[48px] shrink-0 items-center gap-3 overflow-hidden rounded-xl bg-white px-4 text-left shadow-[0_8px_25px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.25)] active:scale-[0.97] sm:min-h-[56px] sm:min-w-[185px] sm:px-5"
+                className="group relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-2 text-left shadow-[0_8px_25px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.25)] active:scale-[0.97] sm:min-h-[56px] sm:min-w-[185px] sm:flex-none sm:justify-between sm:gap-3 sm:px-5"
               >
-                {/* HOVER GRADIENT */}
-
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--webinar-primary)]/5 via-[var(--webinar-secondary)]/10 to-[var(--webinar-accent)]/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
                 {/* BUTTON CONTENT */}
 
-                <span className="relative flex min-w-0 flex-1 flex-col">
-                  <span className="text-[11px] font-bold leading-none tracking-[-0.01em] text-[var(--webinar-text)] sm:text-sm">
-                    {isFree ? "Join Now" : "Register Now"}
+                <span className="relative flex min-w-0 flex-col">
+                  <span className="text-[10px] font-bold leading-none tracking-[-0.01em] text-[var(--webinar-text)] sm:text-sm">
+                    Register Now
                   </span>
 
-                  <span className="mt-1.5 text-sm font-extrabold leading-none tracking-[-0.03em] text-[var(--webinar-secondary)] sm:text-base">
-                    {formattedPrice}
+                  <span className="mt-1 text-xs font-extrabold leading-none tracking-[-0.03em] text-[var(--webinar-secondary)] sm:mt-1.5 sm:text-base">
+                    {isFree ? formattedPrice : `${formattedPrice} only`}
                   </span>
                 </span>
 
                 {/* ARROW */}
 
-                <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--webinar-primary)] via-[var(--webinar-secondary)] to-[var(--webinar-accent)] text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-9 sm:w-9">
+                <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--webinar-primary)] text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-9 sm:w-9">
                   <ArrowUpRight
                     className="h-4 w-4 sm:h-[17px] sm:w-[17px]"
                     strokeWidth={2.2}
@@ -258,8 +163,15 @@ export default function StickyRegisterBar({
           themeVariables={themeVariables}
           onClose={() => setModalOpen(false)}
           price={price}
-          whatsappCommunityLink={whatsappCommunityLink}
           startAt={startAt}
+        />
+      )}
+
+      {enquiryOpen && (
+        <EnquiryModal
+          slug={slug}
+          themeVariables={themeVariables}
+          onClose={() => setEnquiryOpen(false)}
         />
       )}
     </>

@@ -7,7 +7,6 @@ import {
   Bell,
   CalendarDays,
   ChevronDown,
-  GraduationCap,
   LayoutDashboard,
   LogOut,
   Sparkles,
@@ -17,7 +16,6 @@ import {
 const menus = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Webinars", href: "/admin/webinar", icon: Video },
-  { label: "Learners", href: "/admin/learners", icon: GraduationCap },
 ];
 
 function isMenuActive(pathname, href) {
@@ -98,32 +96,6 @@ export default function AdminLayout({ children }) {
         </div>
       </aside>
       <div className="min-w-0 flex-1 lg:ml-72 lg:mr-4 lg:mt-4">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-100 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6 lg:rounded-xl lg:border lg:px-8 lg:shadow-[0_8px_30px_rgba(15,31,75,0.06)]">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl text-white/95 bg-blue-950 lg:hidden">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-blue-950">
-                {currentPage}
-              </p>
-              <p className="hidden text-xs text-slate-700 sm:block">
-                Formula by Umaira admin
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">
-              {loggingOut ? "Logging out..." : "Logout"}
-            </span>
-          </button>
-        </header>
         <main className="min-h-[calc(100vh-4rem)] pb-24 lg:pb-0">
           {children}
         </main>

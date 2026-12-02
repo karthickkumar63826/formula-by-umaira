@@ -1,19 +1,44 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
 import {
   Search,
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  CalendarDays,
+  Clock3,
+  Mail,
+  Phone,
 } from "lucide-react";
 
 const ITEMS_PER_PAGE = 8;
 
+function formatRegisteredDate(value) {
+  if (!value) return { date: "N/A", time: "" };
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return { date: "N/A", time: "" };
+  return {
+    date: date.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }),
+    time: date.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }),
+  };
+}
+
 export default function StudentPage() {
+  const { id: webinarId } = useParams();
   const [learners, setLearners] = useState([]);
+  const [webinar, setWebinar] = useState(null);
   const [search, setSearch] = useState("");
-  const [webinarStatus, setWebinarStatus] = useState("ALL");
   const [paymentStatus, setPaymentStatus] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -21,23 +46,30 @@ export default function StudentPage() {
 
   useEffect(() => {
     async function fetchLearners() {
+      if (!webinarId) {
+        setLoading(false);
+        setLearners([]);
+        setWebinar(null);
+        return;
+      }
+
       try {
         setLoading(true);
         setError("");
 
-        const [registrationsResponse, webinarsResponse] = await Promise.all([
-          fetch("/api/admin/registrations?limit=100"),
-          fetch("/api/admin/webinars?limit=100"),
+        const [registrationsResponse, webinarResponse] = await Promise.all([
+          fetch(`/api/admin/registrations?limit=100&webinarId=${webinarId}`),
+          fetch(`/api/admin/webinars/${webinarId}`),
         ]);
 
-        if (!registrationsResponse.ok || !webinarsResponse.ok) {
+        if (!registrationsResponse.ok || !webinarResponse.ok) {
           throw new Error("Failed to load learners data");
         }
 
         const registrationsResult = await registrationsResponse.json();
-        const webinarsResult = await webinarsResponse.json();
+        const webinarResult = await webinarResponse.json();
 
-        if (!registrationsResult.success || !webinarsResult.success) {
+        if (!registrationsResult.success || !webinarResult.success) {
           throw new Error("Failed to load learners data");
         }
 
@@ -45,27 +77,28 @@ export default function StudentPage() {
           ? registrationsResult.data
           : [];
 
-        const webinars = Array.isArray(webinarsResult.data)
-          ? webinarsResult.data
-          : [];
-
-        const webinarMap = new Map(
-          webinars.map((webinar) => [webinar.id, webinar]),
-        );
+        const selectedWebinar = webinarResult.data;
+        setWebinar(selectedWebinar);
 
         const mappedLearners = registrations
           .map((registration) => {
-            const webinar = webinarMap.get(registration.webinarId);
-
             return {
               id: registration.id,
               learnerName: registration.fullName || "Unknown Learner",
-              email: registration.whatsappNumber || "—",
-              webinarName: webinar?.title || "Unknown Webinar",
-              webinarStatus:
-                webinar?.status === "PUBLISHED"
-                  ? "UPCOMING"
-                  : webinar?.status || "DRAFT",
+              email: registration.email || "Not provided",
+              mobileNumber:
+                registration.mobileNumber ||
+                registration.whatsappNumber ||
+                "Not provided",
+              deliveryAddress:
+                [
+                  registration.deliveryAddress,
+                  registration.city,
+                  registration.state,
+                  registration.postalCode,
+                ]
+                  .filter(Boolean)
+                  .join(", ") || "Not provided",
               paymentStatus:
                 registration.status === "CONFIRMED"
                   ? "PAID"
@@ -74,14 +107,15 @@ export default function StudentPage() {
                     : registration.status === "CANCELLED"
                       ? "CANCELLED"
                       : "FAILED",
-              amount: Number(webinar?.price || 0),
-              startAt: webinar?.startAt || registration.createdAt,
+              amount: Number(selectedWebinar?.price || 0),
+              currency: selectedWebinar?.currency || "INR",
+              registeredAt: registration.createdAt,
             };
           })
           .sort(
             (a, b) =>
-              new Date(b.startAt || 0).getTime() -
-              new Date(a.startAt || 0).getTime(),
+              new Date(b.registeredAt || 0).getTime() -
+              new Date(a.registeredAt || 0).getTime(),
           );
 
         setLearners(mappedLearners);
@@ -94,7 +128,7 @@ export default function StudentPage() {
     }
 
     fetchLearners();
-  }, []);
+  }, [webinarId]);
 
   const filteredStudents = useMemo(() => {
     return learners.filter((learner) => {
@@ -103,17 +137,15 @@ export default function StudentPage() {
       const matchesSearch =
         learner.learnerName.toLowerCase().includes(searchText) ||
         learner.email.toLowerCase().includes(searchText) ||
-        learner.webinarName.toLowerCase().includes(searchText);
-
-      const matchesWebinarStatus =
-        webinarStatus === "ALL" || learner.webinarStatus === webinarStatus;
+        learner.mobileNumber.toLowerCase().includes(searchText) ||
+        learner.deliveryAddress.toLowerCase().includes(searchText);
 
       const matchesPaymentStatus =
         paymentStatus === "ALL" || learner.paymentStatus === paymentStatus;
 
-      return matchesSearch && matchesWebinarStatus && matchesPaymentStatus;
+      return matchesSearch && matchesPaymentStatus;
     });
-  }, [learners, search, webinarStatus, paymentStatus]);
+  }, [learners, search, paymentStatus]);
 
   const totalPages = Math.ceil(filteredStudents.length / ITEMS_PER_PAGE);
 
@@ -136,7 +168,6 @@ export default function StudentPage() {
 
   const clearFilters = () => {
     setSearch("");
-    setWebinarStatus("ALL");
     setPaymentStatus("ALL");
     setCurrentPage(1);
   };
@@ -168,8 +199,47 @@ export default function StudentPage() {
     (learner) => learner.paymentStatus === "PENDING",
   ).length;
 
+  if (!webinarId) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-8 text-center">
+        <h1 className="text-lg font-bold text-slate-900">Select a webinar</h1>
+        <p className="mt-2 max-w-md text-sm text-slate-500">
+          Open a webinar and choose Registrations to view its learners.
+        </p>
+        <Link
+          href="/admin/webinar"
+          className="mt-5 rounded-xl bg-blue-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900"
+        >
+          Go to webinars
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen py-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 ">
+        <div>
+          <Link
+            href="/admin/webinar"
+            className="text-xs font-semibold text-slate-500 hover:text-slate-900"
+          >
+            Webinars
+          </Link>
+          <h1 className="mt-1 text-xl font-bold text-slate-900">
+            {webinar?.title || "Webinar registrations"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Registrations and learners
+          </p>
+        </div>
+        <Link
+          href={`/admin/webinar/${webinarId}/enquiries`}
+          className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          View enquiries
+        </Link>
+      </div>
       {error ? (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
@@ -209,7 +279,7 @@ export default function StudentPage() {
 
             <input
               type="text"
-              placeholder="Search learner, email or webinar..."
+              placeholder="Search learner, email, phone or address..."
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
               className="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-lg text-sm outline-none focus:border-gray-400"
@@ -253,7 +323,11 @@ export default function StudentPage() {
                   </th>
 
                   <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">
-                    Webinar
+                    Email / Mobile
+                  </th>
+
+                  <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">
+                    Address
                   </th>
 
                   <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">
@@ -265,7 +339,7 @@ export default function StudentPage() {
                   </th>
 
                   <th className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase">
-                    Webinar Date
+                    Registered
                   </th>
                 </tr>
               </thead>
@@ -278,22 +352,27 @@ export default function StudentPage() {
                       className="hover:bg-gray-50 transition"
                     >
                       <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">
-                              {learner.learnerName}
-                            </p>
+                        <p className="min-w-[140px] text-sm font-semibold text-slate-900">
+                          {learner.learnerName}
+                        </p>
+                      </td>
 
-                            <p className="text-xs text-gray-600 mt-0.5">
-                              {learner.email}
-                            </p>
-                          </div>
+                      <td className="px-5 py-4">
+                        <div className="min-w-[200px] space-y-2">
+                          <p className="flex items-start gap-2 text-xs text-slate-600">
+                            <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <span className="break-all">{learner.email}</span>
+                          </p>
+                          <p className="flex items-center gap-2 text-xs text-slate-600">
+                            <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <span>{learner.mobileNumber}</span>
+                          </p>
                         </div>
                       </td>
 
                       <td className="px-5 py-4">
-                        <p className="text-sm font-medium text-gray-900 max-w-65">
-                          {learner.webinarName}
+                        <p className="min-w-[180px] max-w-xs text-xs leading-5 text-slate-600">
+                          {learner.deliveryAddress}
                         </p>
                       </td>
 
@@ -309,40 +388,40 @@ export default function StudentPage() {
 
                       <td className="px-5 py-4">
                         <span className="text-sm font-semibold text-gray-900">
-                          ₹{learner.amount.toLocaleString("en-IN")}
+                          {new Intl.NumberFormat("en-IN", {
+                            style: "currency",
+                            currency: learner.currency,
+                            maximumFractionDigits: 0,
+                          }).format(learner.amount)}
                         </span>
                       </td>
 
                       <td className="px-5 py-4">
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">
-                            {new Date(learner.startAt).toLocaleDateString(
-                              "en-IN",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              },
-                            )}
-                          </p>
-
-                          <p className="text-xs text-gray-500 mt-0.5">
-                            {new Date(learner.startAt).toLocaleTimeString(
-                              "en-IN",
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                hour12: true,
-                              },
-                            )}
-                          </p>
-                        </div>
+                        {(() => {
+                          const registered = formatRegisteredDate(
+                            learner.registeredAt,
+                          );
+                          return (
+                            <div className="min-w-[130px] rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
+                              <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                                <CalendarDays className="h-3.5 w-3.5 text-indigo-500" />
+                                {registered.date}
+                              </p>
+                              {registered.time && (
+                                <p className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
+                                  <Clock3 className="h-3 w-3" />
+                                  {registered.time}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="px-5 py-16 text-center">
+                    <td colSpan="6" className="px-5 py-16 text-center">
                       <p className="text-sm font-semibold text-gray-900">
                         No learners found
                       </p>

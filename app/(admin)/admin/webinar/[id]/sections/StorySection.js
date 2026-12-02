@@ -10,8 +10,14 @@ import { SubHeading } from "@/components/admin/SubHeading";
 import { ArrayField } from "@/components/admin/ArrayField";
 
 const DEFAULT = {
-  headline: "",
-  paragraphs: [""],
+  headline: "From Homemaker to Entrepreneur",
+  paragraphs: [
+    "Umaira Habib turned her interest in cosmetic formulation into Honey N Beaute, a beauty brand built through hands-on learning and persistence.",
+    "After years of developing skincare and haircare products, she is now sharing what she has learned through Formula By Umaira.",
+    "Her goal is to make cosmetic science easier to understand and help more people create something of their own.",
+  ],
+  welcomeVideoUrl: "",
+  captionsUrl: "",
   image: {
     imageUrl: "",
     storageKey: "",
@@ -22,7 +28,7 @@ export default function StorySection({ data, onSave, saving }) {
   const [form, setForm] = useState({
     ...DEFAULT,
     ...data,
-    paragraphs: data?.paragraphs?.length ? data.paragraphs : [""],
+    paragraphs: data?.paragraphs?.length ? data.paragraphs : DEFAULT.paragraphs,
     image: {
       ...DEFAULT.image,
       ...data?.image,
@@ -40,7 +46,7 @@ export default function StorySection({ data, onSave, saving }) {
     setForm({
       ...DEFAULT,
       ...data,
-      paragraphs: data?.paragraphs?.length ? data.paragraphs : [""],
+      paragraphs: data?.paragraphs?.length ? data.paragraphs : DEFAULT.paragraphs,
       image: {
         ...DEFAULT.image,
         ...data?.image,
@@ -201,6 +207,17 @@ export default function StorySection({ data, onSave, saving }) {
         onChange={(value) => set("headline", value)}
       />
 
+      <Field
+        label="Mentor welcome video URL (30–45 seconds)"
+        value={form.welcomeVideoUrl || ""}
+        onChange={(value) => set("welcomeVideoUrl", value)}
+      />
+      <Field
+        label="Subtitle track URL (.vtt)"
+        value={form.captionsUrl || ""}
+        onChange={(value) => set("captionsUrl", value)}
+      />
+
       {/* =====================================================
           PARAGRAPHS
       ====================================================== */}
@@ -218,7 +235,7 @@ export default function StorySection({ data, onSave, saving }) {
           STORY IMAGE
       ====================================================== */}
 
-      <SubHeading label="ISO Certificate" />
+      <SubHeading label="Original founder journey photograph" />
 
       {imagePreview ? (
         <div className="relative w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
@@ -234,7 +251,6 @@ export default function StorySection({ data, onSave, saving }) {
 
           {/* Overlay */}
 
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/30 to-transparent" />
 
           {/* Remove */}
 

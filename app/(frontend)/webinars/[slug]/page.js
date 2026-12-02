@@ -4,26 +4,21 @@ import { getWebinarTheme } from "@/constants/webinarThemes";
 
 import HeroSection from "./sections/Hero/HeroSection";
 import WhySection from "./sections/why/WhySection";
-import StorySection from "./sections/story/StorySection";
-import WebinarDifferenceSection from "./sections/difference/WebinarDifferenceSection";
-// import TargetAudienceSection from "./sections/targetAudience/TargetAudienceSection";
-import CurriculumSection from "./sections/curriculam/CurriculumSection";
-import AudienceFitSection from "./sections/audienceFit/AudienceFitSection";
-import FounderSection from "./sections/founder/FounderSection";
+import WhatMakesUsDifferentSection from "./sections/WhatMakesUsDifferentSection";
+import FuturePossibilitiesSection from "./sections/FuturePossibilitiesSection";
+import TargetAudienceSection from "./sections/targetAudience/TargetAudienceSection";
+import LearningMilestonesSection from "./sections/LearningMilestonesSection";
+import FounderJourneySection from "./sections/FounderJourneySection";
 import FooterCtaSection from "./sections/footerCta/FooterCtaSection";
+import HowItWorksSection from "./sections/howItWorks/HowItWorksSection";
+import MentorPackageSection from "./sections/MentorPackageSection";
+import AboutFormulaSection from "./sections/AboutFormulaSection";
+import TestimonialsSection from "./sections/testimonials/TestimonialsSection";
+import FreeKitSection from "./sections/FreeKitSection";
 import FaqSection from "./sections/faq/FaqSection";
 import StickyRegisterBar from "@/components/StickyRegisterBar";
 import WebinarNavbar from "@/components/WebinarNavbar";
-
-function hasSectionContent(section) {
-  return section && Object.keys(section).length > 0;
-}
-
-function shouldDisplaySection(sectionKey, section, visibility) {
-  return Array.isArray(visibility)
-    ? visibility.includes(sectionKey)
-    : hasSectionContent(section);
-}
+import FormulaFooter from "@/components/FormulaFooter";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -56,7 +51,7 @@ export default async function WebinarPage({ params }) {
     "--webinar-primary": theme.primary,
     "--webinar-secondary": theme.secondary,
     "--webinar-accent": theme.accent,
-    "--webinar-background": theme.background,
+    "--webinar-background": theme.surface,
     "--webinar-surface": theme.surface,
     "--webinar-surface-alt": theme.surfaceAlt,
     "--webinar-text": theme.text,
@@ -77,17 +72,18 @@ export default async function WebinarPage({ params }) {
 
   const {
     hero = {},
-    why = {},
-    story = {},
-    webinarDifference = {},
-    targetAudience = {},
-    curriculum = {},
-    audienceFit = {},
+    futurePossibilities = {},
+    masterclassPackage = {},
     founder = {},
-    footerCta = {},
+    testimonials = {},
     faq = {},
-    visibility,
   } = content;
+  const heroWithLegacyAchievements = {
+    ...hero,
+    achievements: hero.achievements?.length
+      ? hero.achievements
+      : founder.achievements || [],
+  };
 
   const webinarMeta = {
     slug: webinar.slug,
@@ -95,9 +91,7 @@ export default async function WebinarPage({ params }) {
     price: webinar.price,
     currency: webinar.currency,
     startAt: webinar.startAt,
-    durationMinutes: webinar.durationMinutes,
     seatLimit: webinar.seatLimit,
-    whatsappCommunityLink: webinar.whatsappCommunityLink,
   };
 
   return (
@@ -106,48 +100,42 @@ export default async function WebinarPage({ params }) {
       style={themeVariables}
     >
       <WebinarNavbar webinar={webinarMeta} themeVariables={themeVariables} />
-      {shouldDisplaySection("hero", hero, visibility) && (
-        <HeroSection data={hero} webinar={webinarMeta} />
-      )}
-      {shouldDisplaySection("why", why, visibility) && (
-        <WhySection data={why} />
-      )}
-      {shouldDisplaySection("story", story, visibility) && (
-        <StorySection data={story} />
-      )}
-      {shouldDisplaySection(
-        "webinarDifference",
-        webinarDifference,
-        visibility,
-      ) && <WebinarDifferenceSection data={webinarDifference} />}
-      {/* {shouldDisplaySection("targetAudience", targetAudience, visibility) && (
-        <TargetAudienceSection data={targetAudience} />
-      )} */}
-      {shouldDisplaySection("curriculum", curriculum, visibility) && (
-        <CurriculumSection data={curriculum} />
-      )}
-      {shouldDisplaySection("audienceFit", audienceFit, visibility) && (
-        <AudienceFitSection data={audienceFit} />
-      )}
-      {shouldDisplaySection("founder", founder, visibility) && (
-        <FounderSection data={founder} />
-      )}
-      {shouldDisplaySection("faq", faq, visibility) && (
-        <FaqSection data={faq} />
-      )}
-      {shouldDisplaySection("footerCta", footerCta, visibility) && (
-        <FooterCtaSection
-          data={footerCta}
-          webinar={webinarMeta}
-          themeVariables={themeVariables}
-        />
-      )}
+      <HeroSection
+        data={heroWithLegacyAchievements}
+        webinar={webinarMeta}
+        themeVariables={themeVariables}
+      />
+      <WhySection webinar={webinarMeta} themeVariables={themeVariables} />
+      <FreeKitSection webinar={webinarMeta} themeVariables={themeVariables} />
+      <LearningMilestonesSection />
+      <FounderJourneySection />
+      <WhatMakesUsDifferentSection />
+      <FuturePossibilitiesSection data={futurePossibilities} />
+      <TargetAudienceSection />
+      <HowItWorksSection
+        webinar={webinarMeta}
+        themeVariables={themeVariables}
+      />
+      <MentorPackageSection
+        webinar={webinarMeta}
+        themeVariables={themeVariables}
+        data={masterclassPackage}
+      />
+      <AboutFormulaSection />
+
+      <TestimonialsSection data={testimonials} />
+      <FaqSection data={faq} />
+      <FooterCtaSection
+        hero={hero}
+        webinar={webinarMeta}
+        themeVariables={themeVariables}
+      />
+      <FormulaFooter />
       <StickyRegisterBar
         slug={webinar.slug}
         price={webinar.price}
         currency={webinar.currency}
         themeVariables={themeVariables}
-        whatsappCommunityLink={webinar.whatsappCommunityLink}
         startAt={webinar.startAt}
       />
     </main>

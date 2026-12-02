@@ -28,6 +28,15 @@ export async function findPaymentByMerchantOrderId(merchantOrderId) {
   return payment ?? null;
 }
 
+export async function findPaymentByRazorpayOrderId(razorpayOrderId) {
+  const [payment] = await db
+    .select()
+    .from(payments)
+    .where(eq(payments.razorpayOrderId, razorpayOrderId));
+
+  return payment ?? null;
+}
+
 export async function findLatestPaymentByRegistrationId(registrationId) {
   const [payment] = await db
     .select()

@@ -1,62 +1,48 @@
 import TargetAudienceAnimatedContent from "./TargetAudienceAnimatedContent";
 
-export default function TargetAudienceSection({ data }) {
-  const { headline, items = [], paragraphs = [] } = data;
+const STATIC_CONTENT = {
+  headline: "Whatever Your Background, You Can Start Here.",
+  items: [
+    {
+      title: "Skincare Lovers",
+      description: "Discover how the products you love are actually made.",
+    },
+    {
+      title: "Homemakers",
+      description: "Learn a new skill and explore new possibilities from home.",
+    },
+    {
+      title: "Students",
+      description: "Explore cosmetic science and develop practical knowledge.",
+    },
+    {
+      title: "Working Professionals",
+      description: "Discover a new interest beyond your everyday work.",
+    },
+    {
+      title: "Aspiring Entrepreneurs",
+      description:
+        "Take the first step towards building your own cosmetic brand.",
+    },
+    {
+      title: "Existing Formulators",
+      description:
+        "Improve your understanding of ingredients and formulation techniques.",
+    },
+  ],
+  paragraphs: [
+    "Complete Beginners — Never made a skincare product before? That’s perfectly fine. No chemistry background required. Just bring your curiosity and willingness to learn.",
+  ],
+};
 
-  const validItems = items.filter(Boolean);
+export default function TargetAudienceSection() {
+  const { headline, items, paragraphs } = STATIC_CONTENT;
+  const validItems = items.filter((item) => item?.title || item?.description);
   const validParagraphs = paragraphs.filter(Boolean);
 
-  if (!headline && !validItems.length) return null;
-
   return (
-    <section className="relative isolate overflow-hidden bg-[var(--webinar-surface-alt)] px-4 py-16 sm:py-20 lg:py-24">
-      {/* ================= BACKGROUND ================= */}
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-      >
-        {/* Subtle grid */}
-
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: `
-              linear-gradient(
-                var(--webinar-primary) 1px,
-                transparent 1px
-              ),
-              linear-gradient(
-                90deg,
-                var(--webinar-primary) 1px,
-                transparent 1px
-              )
-            `,
-            backgroundSize: "48px 48px",
-          }}
-        />
-
-        {/* Background word */}
-
-        <div className="absolute right-[-1rem] top-8 select-none overflow-hidden">
-          <span className="block text-[5rem] font-bold uppercase leading-none tracking-[-0.08em] text-[var(--webinar-primary)] opacity-[0.04] sm:text-[8rem] lg:text-[11rem]">
-            FOR WHO
-          </span>
-        </div>
-
-        {/* Accent line */}
-
-        <div
-          className="absolute left-0 top-0 h-px w-full"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, var(--webinar-secondary), transparent)",
-            opacity: 0.15,
-          }}
-        />
-      </div>
-
-      <div className="relative mx-auto max-w-6xl">
+    <section className="relative isolate overflow-hidden border-y border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-4 py-16 sm:py-20 lg:py-28">
+      <div className="relative ">
         <TargetAudienceAnimatedContent
           headline={headline}
           items={validItems}

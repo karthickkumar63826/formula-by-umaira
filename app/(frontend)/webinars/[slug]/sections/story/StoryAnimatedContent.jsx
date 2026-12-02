@@ -36,12 +36,14 @@ export default function StoryAnimatedContent({
   headline,
   paragraphs = [],
   image,
+  welcomeVideoUrl,
+  captionsUrl,
   certificateAlt = "ISO Certificate",
 }) {
   const validParagraphs = paragraphs.filter(Boolean);
   const certificateImage = image?.imageUrl;
 
-  if (!headline && !validParagraphs.length && !certificateImage) {
+  if (!headline && !validParagraphs.length && !certificateImage && !welcomeVideoUrl) {
     return null;
   }
 
@@ -138,8 +140,7 @@ export default function StoryAnimatedContent({
                   <span
                     className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-14"
                     style={{
-                      background:
-                        "linear-gradient(90deg, var(--webinar-secondary), var(--webinar-accent))",
+                      background: "var(--webinar-secondary)",
                     }}
                   />
                 </motion.div>
@@ -147,6 +148,17 @@ export default function StoryAnimatedContent({
             </motion.div>
           )}
         </motion.div>
+
+        {welcomeVideoUrl && (
+          <motion.div variants={fadeUp} className="overflow-hidden rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-primary)] p-3 shadow-lg sm:p-4">
+            <video controls preload="metadata" className="aspect-video w-full rounded-xl bg-black" aria-label="Welcome from your mentor">
+              <source src={welcomeVideoUrl} />
+              {captionsUrl && <track kind="captions" src={captionsUrl} srcLang="en" label="English captions" default />}
+              Your browser does not support video playback.
+            </video>
+            <p className="px-1 pt-3 text-xs font-semibold text-white">Meet Umaira · Your mentor for this masterclass</p>
+          </motion.div>
+        )}
 
         {/* =================================================
             ISO CERTIFICATE

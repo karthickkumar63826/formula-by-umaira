@@ -46,57 +46,34 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
       variants={stagger}
       className="relative mx-auto w-full max-w-5xl"
     >
-      {/* HEADER */}
-
       <motion.div
         variants={fadeUp}
-        className="mb-6 flex flex-col gap-3 sm:mb-8"
+        className="mb-8 flex flex-col justify-between gap-5 border-b border-[var(--webinar-border)] pb-6 sm:mb-10 sm:flex-row sm:items-end sm:pb-8"
       >
-        {/* Label */}
-
-        <div className="flex items-center gap-2">
-          <span
-            className="h-px w-6"
-            style={{
-              background: "var(--webinar-secondary)",
-            }}
-          />
-
-          <span
-            className="text-[8px] font-bold uppercase tracking-[0.26em]"
-            style={{
-              color: "var(--webinar-secondary)",
-            }}
-          >
-            Frequently asked
-          </span>
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="h-px w-7 bg-[var(--webinar-secondary)]" />
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.24em] text-[var(--webinar-primary)]">
+              Frequently asked
+            </span>
+          </div>
+          {headline && (
+            <h2
+              className="mt-4 max-w-3xl text-2xl font-black leading-[1.08] tracking-[-0.04em] text-[var(--webinar-text)] sm:text-3xl lg:text-4xl"
+              style={{ textWrap: "balance" }}
+            >
+              {headline}
+            </h2>
+          )}
         </div>
-
-        {/* Headline */}
-
-        {headline && (
-          <h2
-            className="max-w-3xl text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-3xl lg:text-4xl"
-            style={{
-              color: "var(--webinar-text)",
-              textWrap: "balance",
-            }}
-          >
-            {headline}
-          </h2>
-        )}
+        <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--webinar-muted-text)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--webinar-secondary)]" />
+          {String(items.length).padStart(2, "0")} answers
+        </span>
       </motion.div>
 
-      {/* FAQ LIST */}
-
       {items.length > 0 && (
-        <motion.div
-          variants={stagger}
-          className="border-t"
-          style={{
-            borderColor: "var(--webinar-border)",
-          }}
-        >
+        <motion.div variants={stagger} className="grid gap-3">
           {items.map((item, index) => {
             const isOpen = activeIndex === index;
 
@@ -104,58 +81,43 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
               <motion.article
                 key={index}
                 variants={fadeUp}
-                className="relative border-b"
-                style={{
-                  borderColor: "var(--webinar-border)",
-                }}
+                className={`relative overflow-hidden rounded-2xl border transition-colors ${
+                  isOpen
+                    ? "border-[var(--webinar-secondary)] bg-[var(--webinar-surface)] shadow-[0_8px_24px_rgba(15,20,23,0.06)]"
+                    : "border-[var(--webinar-border)] bg-[var(--webinar-background)]"
+                }`}
               >
-                {/* QUESTION */}
-
                 <button
                   type="button"
                   onClick={() => setActiveIndex(isOpen ? null : index)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center gap-3 py-3.5 text-left sm:gap-4 sm:py-4"
+                  aria-controls={`faq-answer-${index}`}
+                  id={`faq-question-${index}`}
+                  className="flex w-full items-center gap-3 px-4 py-4 text-left sm:gap-5 sm:px-6 sm:py-5"
                 >
-                  {/* Number */}
-
                   <span
-                    className="w-6 shrink-0 text-[9px] font-semibold tracking-[0.12em]"
-                    style={{
-                      color: isOpen
-                        ? "var(--webinar-secondary)"
-                        : "var(--webinar-muted-text)",
-                      opacity: isOpen ? 1 : 0.5,
-                    }}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[10px] font-extrabold tracking-[0.08em] ${
+                      isOpen
+                        ? "bg-[var(--webinar-primary)] text-[var(--webinar-secondary)]"
+                        : "bg-[var(--webinar-surface-alt)] text-[var(--webinar-muted-text)]"
+                    }`}
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
-                  {/* Question */}
-
                   <span
                     className="flex-1 text-[14px] font-medium leading-[1.45] tracking-[-0.01em] sm:text-[15px]"
-                    style={{
-                      color: isOpen
-                        ? "var(--webinar-primary)"
-                        : "var(--webinar-text)",
-                    }}
+                    style={{ color: "var(--webinar-text)" }}
                   >
                     {item.question}
                   </span>
 
-                  {/* Plus */}
-
                   <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border"
-                    style={{
-                      borderColor: isOpen
-                        ? "var(--webinar-secondary)"
-                        : "var(--webinar-border)",
-                      color: isOpen
-                        ? "var(--webinar-secondary)"
-                        : "var(--webinar-muted-text)",
-                    }}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
+                      isOpen
+                        ? "border-[var(--webinar-primary)] bg-[var(--webinar-primary)] text-[var(--webinar-secondary)]"
+                        : "border-[var(--webinar-border)] text-[var(--webinar-muted-text)]"
+                    }`}
                   >
                     <motion.span
                       animate={{
@@ -171,11 +133,12 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
                   </span>
                 </button>
 
-                {/* ANSWER */}
-
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
+                      id={`faq-answer-${index}`}
+                      role="region"
+                      aria-labelledby={`faq-question-${index}`}
                       initial={{
                         height: 0,
                         opacity: 0,
@@ -194,13 +157,8 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
                       }}
                       className="overflow-hidden"
                     >
-                      <div className="pb-4 pl-9 pr-10 sm:pb-5 sm:pl-10">
-                        <p
-                          className="max-w-2xl text-[13px] leading-[1.7] sm:text-sm"
-                          style={{
-                            color: "var(--webinar-muted-text)",
-                          }}
-                        >
+                      <div className="ml-[4.25rem] mr-4 border-t border-[var(--webinar-border)] pb-5 pt-4 sm:ml-[5.5rem] sm:mr-6 sm:pb-6">
+                        <p className="max-w-3xl text-sm leading-7 text-[var(--webinar-muted-text)] sm:text-[15px]">
                           {item.answer}
                         </p>
                       </div>

@@ -8,12 +8,20 @@ import { ArrayField } from "@/components/admin/ArrayField";
 import { toast } from "react-toastify";
 
 const DEFAULT = {
-  headline: "",
-  intro: "",
-  paragraphs: [""],
-  achievements: [""],
-  closing: [""],
-  takeaways: [""],
+  headline: "I Don't Just Teach Formulations. I Create Them.",
+  intro: "Umaira Habib · Cosmetic Chemist · Formulator · Entrepreneur · Educator",
+  paragraphs: [
+    "Founder of Honey N Beaute and Formula By Umaira, Umaira has spent nearly a decade learning ingredients, developing formulations and creating skincare and haircare products.",
+    "Her teaching is practical and simple: understand what you are doing and why, not only memorise a formula.",
+  ],
+  achievements: [
+    "Nearly 10 years of industry experience",
+    "9 years building Honey N Beaute",
+    "400K+ customers served by Honey N Beaute",
+    "300+ students trained",
+  ],
+  closing: ["Real experience. Practical knowledge. Simple teaching."],
+  takeaways: ["2-hour live masterclass", "Complete serum formulation", "Free raw materials kit", "Shipping included", "Tamil and English instruction", "Course completion certificate"],
   image: { imageUrl: "", storageKey: "" },
 };
 
@@ -21,10 +29,10 @@ function init(d) {
   return {
     ...DEFAULT,
     ...d,
-    paragraphs: d?.paragraphs?.length ? d.paragraphs : [""],
-    achievements: d?.achievements?.length ? d.achievements : [""],
-    closing: d?.closing?.length ? d.closing : [""],
-    takeaways: d?.takeaways?.length ? d.takeaways : [""],
+    paragraphs: d?.paragraphs?.length ? d.paragraphs : DEFAULT.paragraphs,
+    achievements: d?.achievements?.length ? d.achievements : DEFAULT.achievements,
+    closing: d?.closing?.length ? d.closing : DEFAULT.closing,
+    takeaways: d?.takeaways?.length ? d.takeaways : DEFAULT.takeaways,
     image: { ...DEFAULT.image, ...d?.image },
   };
 }
@@ -122,6 +130,7 @@ export default function FounderSection({ data, onSave, saving }) {
         value={form.intro}
         onChange={(v) => setForm((p) => ({ ...p, intro: v }))}
       />
+      <p className="-mt-2 rounded-xl border border-[#d8bb83]/50 bg-[#fbf7ed] p-3 text-xs leading-5 text-[#5f625e]">Verify every experience and customer/student figure before publishing. Customer totals must be labelled as Honey N Beaute customers.</p>
 
       {[
         ["paragraphs", "Paragraphs", true],
@@ -140,7 +149,7 @@ export default function FounderSection({ data, onSave, saving }) {
         />
       ))}
 
-      <SubHeading label="Image" />
+      <SubHeading label="Original professional mentor photograph" />
       {imagePreview ? (
         <div className="relative w-full h-48 rounded-xl overflow-hidden border border-slate-200">
           <img
@@ -148,7 +157,6 @@ export default function FounderSection({ data, onSave, saving }) {
             alt="Preview"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
           <button
             type="button"
             onClick={clearImage}

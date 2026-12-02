@@ -8,10 +8,7 @@ import {
 } from "@/repositories/webinar.repository";
 
 import { WEBINAR_SECTIONS, WEBINAR_STATUSES } from "@/constants/webinar";
-import {
-  WEBINAR_THEME_NAMES,
-  DEFAULT_WEBINAR_THEME,
-} from "@/constants/webinarThemes";
+
 
 import { removeMedia } from "@/services/media.service";
 
@@ -26,14 +23,6 @@ export async function createWebinarService(data, createdBy) {
 
   if (!data.startAt) {
     throw new Error("Webinar start date is required");
-  }
-
-  if (
-    !data.durationMinutes ||
-    !Number.isInteger(Number(data.durationMinutes)) ||
-    Number(data.durationMinutes) <= 0
-  ) {
-    throw new Error("Duration must be a positive number");
   }
 
   const startAt = new Date(data.startAt);
@@ -95,18 +84,6 @@ export async function createWebinarService(data, createdBy) {
     throw new Error("Invalid webinar status");
   }
 
-  if (data.whatsappCommunityLink && data.whatsappCommunityLink.length > 1000) {
-    throw new Error("WhatsApp community link cannot exceed 1000 characters");
-  }
-
-  const theme = data.theme
-    ? String(data.theme).toUpperCase()
-    : DEFAULT_WEBINAR_THEME;
-
-  if (!WEBINAR_THEME_NAMES.includes(theme)) {
-    throw new Error("Invalid webinar theme");
-  }
-
   const existingWebinar = await findWebinarBySlug(slug);
 
   if (existingWebinar) {
@@ -122,16 +99,12 @@ export async function createWebinarService(data, createdBy) {
 
     startAt,
 
-    durationMinutes: Number(data.durationMinutes),
-
     price: data.price !== undefined ? String(data.price) : "0.00",
 
     seatLimit:
       data.seatLimit !== undefined && data.seatLimit !== null
         ? Number(data.seatLimit)
         : null,
-
-    theme,
 
     createdBy,
   };
@@ -288,17 +261,6 @@ export async function updateWebinarService(id, data) {
     updateData.startAt = startAt;
   }
 
-  if (data.durationMinutes !== undefined) {
-    if (
-      !Number.isInteger(Number(data.durationMinutes)) ||
-      Number(data.durationMinutes) <= 0
-    ) {
-      throw new Error("Duration must be a positive integer");
-    }
-
-    updateData.durationMinutes = Number(data.durationMinutes);
-  }
-
   if (data.timezone !== undefined) {
     if (typeof data.timezone !== "string" || !data.timezone.trim()) {
       throw new Error("Invalid timezone");
@@ -309,31 +271,6 @@ export async function updateWebinarService(id, data) {
     }
 
     updateData.timezone = data.timezone;
-  }
-
-  if (data.whatsappCommunityLink !== undefined) {
-    if (
-      data.whatsappCommunityLink &&
-      data.whatsappCommunityLink.length > 1000
-    ) {
-      throw new Error("WhatsApp community link cannot exceed 1000 characters");
-    }
-
-    updateData.whatsappCommunityLink = data.whatsappCommunityLink;
-  }
-
-  if (data.theme !== undefined) {
-    if (typeof data.theme !== "string") {
-      throw new Error("Invalid webinar theme");
-    }
-
-    const theme = data.theme.toUpperCase();
-
-    if (!WEBINAR_THEME_NAMES.includes(theme)) {
-      throw new Error("Invalid webinar theme");
-    }
-
-    updateData.theme = theme;
   }
 
   if (Object.keys(updateData).length === 0) {
@@ -363,7 +300,7 @@ export async function removeWebinar(id) {
 }
 
 export async function updateWebinarSection(webinarId, section, sectionData) {
-  if (section !== "visibility" && !WEBINAR_SECTIONS.includes(section)) {
+  if (!WEBINAR_SECTIONS.includes(section)) {
     throw new Error(`Invalid webinar section: ${section}`);
   }
 
@@ -388,9 +325,28 @@ export async function updateWebinarSection(webinarId, section, sectionData) {
     [section]: sectionData,
   };
 
-  return await updateWebinar(webinarId, {
-    content: updatedContent,
-  });
+  const updateData = { content: updatedContent };
+
+  if (section === "hero") {
+    if (sectionData.price !== undefined) {
+      const price = Number(sectionData.price);
+      if (!Number.isFinite(price) || price < 0) {
+        throw new Error("Hero registration price must be a valid non-negative number");
+      }
+      updateData.price = String(price);
+    }
+
+    if (sectionData.startAt) {
+      const startAt = new Date(sectionData.startAt);
+      if (Number.isNaN(startAt.getTime())) {
+        throw new Error("Hero class date is invalid");
+      }
+      updateData.startAt = startAt;
+    }
+
+  }
+
+  return await updateWebinar(webinarId, updateData);
 }
 
 export async function updateWebinarStatus(id, status) {
