@@ -188,7 +188,7 @@ export default function HeroAnimatedContent({
                 <span className="text-[8px] font-bold uppercase tracking-widest opacity-80">
                   JOIN FOR
                 </span>
-                <span className="mt-0.5 text-xl font-black leading-tight">
+                <span className="mt-0.5  text-lg md:text-xl font-black leading-tight">
                   {price}
                 </span>
               </div>
@@ -199,7 +199,7 @@ export default function HeroAnimatedContent({
                   YOUR MASTERCLASS INCLUDES
                 </p>
 
-                <h2 className="text-xs sm:text-sm leading-4 font-black md:leading-6 text-[var(--webinar-text)] md:text-lg">
+                <h2 className="text-[11px] sm:text-sm leading-4 font-black md:leading-6 text-[var(--webinar-text)] md:text-lg">
                   LIVE MASTERCLASS
                   <span className="mx-1.5 text-[var(--webinar-primary)]">
                     +
