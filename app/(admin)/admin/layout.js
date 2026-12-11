@@ -4,9 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  Bell,
   CalendarDays,
-  ChevronDown,
   LayoutDashboard,
   LogOut,
   Sparkles,
@@ -50,10 +48,6 @@ export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
-  const currentPage =
-    menus.find((menu) => isMenuActive(pathname, menu.href))?.label ??
-    "Webinar editor";
-
   async function handleLogout() {
     setLoggingOut(true);
     try {
@@ -94,6 +88,15 @@ export default function AdminLayout({ children }) {
             place.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-wait disabled:opacity-60"
+        >
+          <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.8} />
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
       </aside>
       <div className="min-w-0 flex-1 lg:ml-72 lg:mr-4 lg:mt-4">
         <main className="min-h-[calc(100vh-4rem)] pb-24 lg:pb-0">
@@ -105,6 +108,16 @@ export default function AdminLayout({ children }) {
         aria-label="Mobile navigation"
       >
         <NavItems mobile />
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          aria-label={loggingOut ? "Logging out" : "Log out"}
+          className="flex min-w-16 flex-col items-center gap-1 rounded-xl px-3 py-2 text-[11px] font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-wait disabled:opacity-60"
+        >
+          <LogOut className="h-5 w-5" strokeWidth={1.8} />
+          <span>{loggingOut ? "Signing out" : "Log out"}</span>
+        </button>
       </nav>
     </div>
   );

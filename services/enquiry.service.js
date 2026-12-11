@@ -6,7 +6,11 @@ import {
   deleteEnquiry,
 } from "@/repositories/enquiry.repository";
 
-import { findWebinarBySlug, findWebinarById } from "@/repositories/webinar.repository";
+import {
+  findWebinarBySlug,
+  findWebinarById,
+} from "@/repositories/webinar.repository";
+import { sendEnquiryWhatsAppConfirmation } from "@/lib/whatsapp";
 
 const ALLOWED_STATUSES = ["NEW", "CONTACTED", "CLOSED"];
 
@@ -17,7 +21,8 @@ export async function submitEnquiry(data) {
     throw new Error("Full name cannot exceed 150 characters");
   }
 
-  if (!data.whatsappNumber?.trim()) throw new Error("WhatsApp number is required");
+  if (!data.whatsappNumber?.trim())
+    throw new Error("WhatsApp number is required");
 
   const whatsappNumber = data.whatsappNumber.trim();
 
@@ -47,13 +52,33 @@ export async function submitEnquiry(data) {
     if (webinar) webinarId = webinar.id;
   }
 
-  return await createEnquiry({
+  const enquiry = await createEnquiry({
     fullName: data.fullName.trim(),
     whatsappNumber,
     message: data.message.trim(),
     source: data.source?.trim() || null,
     webinarId,
   });
+
+  try {
+    const result = await sendEnquiryWhatsAppConfirmation({
+      fullName: enquiry.fullName,
+      whatsappNumber: enquiry.whatsappNumber,
+      webinarName: webinarId ? (await findWebinarById(webinarId))?.title : null,
+    });
+    if (!result.sent && result.reason) {
+      console.warn(
+        `[enquiry:${enquiry.id}] WhatsApp confirmation skipped: ${result.reason}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[enquiry:${enquiry.id}] WhatsApp confirmation failed:`,
+      error instanceof Error ? error.message : "Unknown WhatsApp error",
+    );
+  }
+
+  return enquiry;
 }
 
 export async function getEnquiries(filters = {}) {

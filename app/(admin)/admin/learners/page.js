@@ -43,6 +43,29 @@ export default function StudentPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [meetingLink, setMeetingLink] = useState("");
+  const [sharingMeetingLink, setSharingMeetingLink] = useState(false);
+  const [meetingLinkFeedback, setMeetingLinkFeedback] = useState("");
+
+  async function shareMeetingLink() {
+    setSharingMeetingLink(true);
+    setMeetingLinkFeedback("");
+    try {
+      const response = await fetch(`/api/admin/webinars/${webinarId}/meeting-link`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ meetingLink }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Could not share meeting link");
+      const { recipients, sent, skipped, failed } = result.data;
+      setMeetingLinkFeedback(`WhatsApp sent to ${sent} of ${recipients} confirmed registrations${skipped ? `; ${skipped} skipped (template or WhatsApp setup missing)` : ""}${failed ? `; ${failed} failed` : ""}.`);
+    } catch (shareError) {
+      setMeetingLinkFeedback(shareError.message || "Could not share meeting link");
+    } finally {
+      setSharingMeetingLink(false);
+    }
+  }
 
   useEffect(() => {
     async function fetchLearners() {
@@ -240,6 +263,15 @@ export default function StudentPage() {
           View enquiries
         </Link>
       </div>
+      <section className="mb-5 rounded-xl border border-gray-200 bg-white p-4">
+        <h2 className="text-sm font-bold text-slate-900">Share meeting link on WhatsApp</h2>
+        <p className="mt-1 text-xs text-slate-500">The link will be sent to every confirmed registration for this webinar.</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input type="url" value={meetingLink} onChange={(event) => setMeetingLink(event.target.value)} placeholder="https://meet.google.com/..." className="h-11 min-w-0 flex-1 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-gray-400" />
+          <button type="button" disabled={sharingMeetingLink || !meetingLink.trim()} onClick={shareMeetingLink} className="h-11 rounded-lg bg-black px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{sharingMeetingLink ? "Sending..." : "Send to registrants"}</button>
+        </div>
+        {meetingLinkFeedback ? <p className="mt-2 text-xs text-slate-600">{meetingLinkFeedback}</p> : null}
+      </section>
       {error ? (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}

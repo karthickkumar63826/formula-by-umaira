@@ -272,6 +272,7 @@ export default function RegistrationModal({
         const script = document.createElement("script");
         script.src = "https://checkout.razorpay.com/v1/checkout.js";
         script.onload = () => {
+          let razorpayCheckout;
           const options = {
             key: keyId,
             amount: Math.round(Number(amount) * 100),
@@ -281,14 +282,15 @@ export default function RegistrationModal({
             description: "Webinar Registration",
             theme: { color: "#173D31" },
             handler: () => {
-              window.location.href = `/payment/return?orderId=${encodeURIComponent(payData.data.merchantOrderId)}`;
+              razorpayCheckout?.close();
+              onClose();
             },
             modal: {
               ondismiss: () => reject(new Error("Payment cancelled")),
             },
           };
-          const rzp = new window.Razorpay(options);
-          rzp.open();
+          razorpayCheckout = new window.Razorpay(options);
+          razorpayCheckout.open();
           resolve();
         };
         script.onerror = () => reject(new Error("Failed to load payment SDK"));

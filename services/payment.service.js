@@ -16,6 +16,7 @@ import {
 import { findRegistrationById } from "@/repositories/register.repository";
 import { findWebinarById } from "@/repositories/webinar.repository";
 import { razorpayClient } from "@/lib/razorpay/client";
+import { sendPaymentWhatsAppConfirmation } from "@/lib/whatsapp";
 
 const PAYMENT_STATUS = {
   PENDING: "PENDING",
@@ -175,7 +176,7 @@ export async function createPaymentForRegistration(registrationId) {
 }
 
 async function confirmSuccessfulPayment(payment, data) {
-  await db.transaction(async (tx) => {
+  const transitioned = await db.transaction(async (tx) => {
     const paymentUpdate = await tx
       .update(payments)
       .set({
@@ -191,7 +192,7 @@ async function confirmSuccessfulPayment(payment, data) {
         ),
       );
 
-    if (paymentUpdate[0]?.affectedRows === 0) return;
+    if (paymentUpdate[0]?.affectedRows === 0) return false;
 
     await tx
       .update(registrations)
@@ -202,7 +203,27 @@ async function confirmSuccessfulPayment(payment, data) {
           eq(registrations.status, REGISTRATION_STATUS.PENDING),
         ),
       );
+    return true;
   });
+
+  if (transitioned) {
+    try {
+      const registration = await findRegistrationById(payment.registrationId);
+      const webinar = registration ? await findWebinarById(registration.webinarId) : null;
+      if (registration && webinar) {
+        const result = await sendPaymentWhatsAppConfirmation({
+          fullName: registration.fullName,
+          whatsappNumber: registration.whatsappNumber,
+          webinarName: webinar.title,
+          amount: payment.amount,
+          currency: payment.currency,
+        });
+        if (!result.sent) console.warn(`[payment:${payment.id}] WhatsApp confirmation skipped: ${result.reason}`);
+      }
+    } catch (error) {
+      console.error(`[payment:${payment.id}] WhatsApp confirmation failed:`, error instanceof Error ? error.message : "Unknown WhatsApp error");
+    }
+  }
 }
 
 export async function checkPaymentStatus(merchantOrderId) {

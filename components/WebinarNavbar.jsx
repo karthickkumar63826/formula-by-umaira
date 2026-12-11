@@ -41,9 +41,9 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
             aria-label="Formula by Umaira"
           >
             <img
-              src="/siteimages/fbulogo2.png"
+              src="/siteimages/fbulogo.png"
               alt="Formula by Umaira Logo"
-              className=" w-auto object-contain h-16"
+              className=" w-auto object-contain h-18"
             />
           </a>
 

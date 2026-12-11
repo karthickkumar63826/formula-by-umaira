@@ -14,6 +14,26 @@ import {
   findWebinarById,
   findWebinarBySlug,
 } from "@/repositories/webinar.repository";
+import { sendRegistrationWhatsAppConfirmation } from "@/lib/whatsapp";
+
+async function notifyRegistration(registration, webinar) {
+  try {
+    const result = await sendRegistrationWhatsAppConfirmation({
+      fullName: registration.fullName,
+      whatsappNumber: registration.whatsappNumber,
+      webinarName: webinar.title,
+    });
+    if (!result.sent)
+      console.warn(
+        `[registration:${registration.id}] WhatsApp confirmation skipped: ${result.reason}`,
+      );
+  } catch (error) {
+    console.error(
+      `[registration:${registration.id}] WhatsApp confirmation failed:`,
+      error instanceof Error ? error.message : "Unknown WhatsApp error",
+    );
+  }
+}
 
 export async function registerForWebinar(slug, data) {
   const webinar = await findWebinarBySlug(slug);
@@ -35,7 +55,9 @@ export async function registerForWebinar(slug, data) {
     throw new Error("Full name cannot exceed 150 characters");
   }
 
-  const mobileNumber = String(data.mobileNumber || data.whatsappNumber || "").trim();
+  const mobileNumber = String(
+    data.mobileNumber || data.whatsappNumber || "",
+  ).trim();
   const whatsappNumber = String(data.whatsappNumber || mobileNumber).trim();
 
   if (!mobileNumber || mobileNumber.length > 20) {
@@ -46,7 +68,9 @@ export async function registerForWebinar(slug, data) {
     throw new Error("Invalid WhatsApp number");
   }
 
-  const email = String(data.email || "").trim().toLowerCase();
+  const email = String(data.email || "")
+    .trim()
+    .toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
     throw new Error("A valid email address is required");
   }
@@ -108,13 +132,19 @@ export async function registerForWebinar(slug, data) {
     }
 
     if (existingRegistration.status === "PENDING") {
-      const updatedRegistration = await updateRegistration(existingRegistration.id, registrationData);
+      const updatedRegistration = await updateRegistration(
+        existingRegistration.id,
+        registrationData,
+      );
       if (isFreeWebinar) {
-        return await updateRegistration(updatedRegistration.id, {
+        const confirmed = await updateRegistration(updatedRegistration.id, {
           status: "CONFIRMED",
         });
+        await notifyRegistration(confirmed, webinar);
+        return confirmed;
       }
 
+      await notifyRegistration(updatedRegistration, webinar);
       return updatedRegistration;
     }
   }
@@ -132,11 +162,14 @@ export async function registerForWebinar(slug, data) {
   const registration = await createRegistration(registrationData);
 
   if (isFreeWebinar) {
-    return await updateRegistration(registration.id, {
+    const confirmed = await updateRegistration(registration.id, {
       status: "CONFIRMED",
     });
+    await notifyRegistration(confirmed, webinar);
+    return confirmed;
   }
 
+  await notifyRegistration(registration, webinar);
   return registration;
 }
 

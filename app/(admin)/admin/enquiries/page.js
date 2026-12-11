@@ -77,10 +77,14 @@ export default function EnquiriesPage() {
           webinarResponse.json(),
         ]);
         if (!enquiriesResponse.ok)
-          throw new Error(enquiriesResult.message || "Failed to load enquiries");
+          throw new Error(
+            enquiriesResult.message || "Failed to load enquiries",
+          );
         if (!webinarResponse.ok)
           throw new Error(webinarResult.message || "Failed to load webinar");
-        setEnquiries(Array.isArray(enquiriesResult.data) ? enquiriesResult.data : []);
+        setEnquiries(
+          Array.isArray(enquiriesResult.data) ? enquiriesResult.data : [],
+        );
         setWebinar(webinarResult.data);
       } catch (err) {
         toast.error(err.message);
@@ -179,13 +183,18 @@ export default function EnquiriesPage() {
     <div className="min-h-screen py-4">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/admin/webinar" className="text-xs font-semibold text-slate-500 hover:text-slate-900">
+          <Link
+            href="/admin/webinar"
+            className="text-xs font-semibold text-slate-500 hover:text-slate-900"
+          >
             Webinars
           </Link>
           <h1 className="mt-1 text-xl font-bold text-slate-900">
             {webinar?.title || "Webinar enquiries"}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">Enquiries for this webinar</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Enquiries for this webinar
+          </p>
         </div>
         <Link
           href={`/admin/webinar/${webinarId}/registrations`}
@@ -328,7 +337,7 @@ export default function EnquiriesPage() {
                           {enquiry.fullName}
                         </p>
                         <p className="mt-0.5 text-xs text-gray-500">
-                          +91 {enquiry.whatsappNumber}
+                          {enquiry.whatsappNumber}
                         </p>
                       </td>
 
