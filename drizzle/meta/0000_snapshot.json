@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "d53fd0c5-e0c9-485f-9512-b6919c0e83ea",
+  "id": "83bf2d16-5c8a-462a-b992-caf19b4d885b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "users": {
@@ -193,15 +193,8 @@
           "autoincrement": false,
           "default": "'Asia/Kolkata'"
         },
-        "streaming_platform": {
-          "name": "streaming_platform",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "meeting_url": {
-          "name": "meeting_url",
+        "whatsapp_community_link": {
+          "name": "whatsapp_community_link",
           "type": "varchar(1000)",
           "primaryKey": false,
           "notNull": false,
@@ -212,7 +205,8 @@
           "type": "json",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "('{}')"
         },
         "created_by": {
           "name": "created_by",

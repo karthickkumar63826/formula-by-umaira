@@ -8,7 +8,7 @@ import {
   int,
   decimal,
   index,
-  bigint,
+  text,
 } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
@@ -66,15 +66,11 @@ export const webinars = mysqlTable(
 
     startAt: timestamp("start_at").notNull(),
 
-    durationMinutes: int("duration_minutes").notNull(),
-
     timezone: varchar({ length: 50 }).default("Asia/Kolkata").notNull(),
 
-    streamingPlatform: varchar("streaming_platform", { length: 50 }),
+    content: json().notNull().default({}),
 
-    meetingUrl: varchar("meeting_url", { length: 1000 }),
-
-    content: json().notNull(),
+    theme: varchar({ length: 20 }).default("DEFAULT").notNull(),
 
     createdBy: char("created_by", { length: 36 })
       .notNull()
@@ -88,5 +84,161 @@ export const webinars = mysqlTable(
     index("webinars_status_idx").on(table.status),
     index("webinars_start_at_idx").on(table.startAt),
     index("webinars_created_by_idx").on(table.createdBy),
+  ],
+);
+
+export const registrations = mysqlTable(
+  "registrations",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    webinarId: char("webinar_id", {
+      length: 36,
+    })
+      .notNull()
+      .references(() => webinars.id, {
+        onDelete: "cascade",
+      }),
+
+    fullName: varchar("full_name", {
+      length: 150,
+    }).notNull(),
+
+    mobileNumber: varchar("mobile_number", { length: 20 }).notNull(),
+
+    email: varchar({ length: 255 }),
+
+    deliveryAddress: text("delivery_address"),
+
+    city: varchar({ length: 100 }),
+
+    state: varchar({ length: 100 }),
+
+    postalCode: varchar("postal_code", { length: 12 }),
+
+    whatsappNumber: varchar("whatsapp_number", {
+      length: 20,
+    }).notNull(),
+
+    experienceLevel: varchar("experience_level", {
+      length: 100,
+    }),
+
+    goals: json("goals"),
+
+    status: mysqlEnum("status", ["PENDING", "CONFIRMED", "CANCELLED"])
+      .default("PENDING")
+      .notNull(),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("registrations_webinar_id_idx").on(table.webinarId),
+
+    index("registrations_whatsapp_number_idx").on(table.whatsappNumber),
+
+    index("registrations_status_idx").on(table.status),
+  ],
+);
+
+export const enquiries = mysqlTable(
+  "enquiries",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    webinarId: char("webinar_id", { length: 36 }).references(
+      () => webinars.id,
+      { onDelete: "set null" },
+    ),
+
+    fullName: varchar("full_name", { length: 150 }).notNull(),
+
+    whatsappNumber: varchar("whatsapp_number", { length: 20 }).notNull(),
+
+    message: text("message").notNull(),
+
+    source: varchar("source", { length: 100 }),
+
+    status: mysqlEnum("status", ["NEW", "CONTACTED", "CLOSED"])
+      .default("NEW")
+      .notNull(),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("enquiries_webinar_id_idx").on(table.webinarId),
+    index("enquiries_status_idx").on(table.status),
+    index("enquiries_whatsapp_number_idx").on(table.whatsappNumber),
+  ],
+);
+
+export const payments = mysqlTable(
+  "payments",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    registrationId: char("registration_id", {
+      length: 36,
+    })
+      .notNull()
+      .references(() => registrations.id, {
+        onDelete: "cascade",
+      }),
+
+    merchantOrderId: varchar("merchant_order_id", {
+      length: 100,
+    })
+      .notNull()
+      .unique(),
+
+    razorpayOrderId: varchar("razorpay_order_id", {
+      length: 100,
+    }),
+
+    amount: decimal({
+      precision: 10,
+      scale: 2,
+    }).notNull(),
+
+    currency: varchar({
+      length: 3,
+    })
+      .default("INR")
+      .notNull(),
+
+    status: mysqlEnum("status", [
+      "PENDING",
+      "SUCCESS",
+      "FAILED",
+      "CANCELLED",
+      "REFUNDED",
+    ])
+      .default("PENDING")
+      .notNull(),
+
+    paymentResponse: json("payment_response"),
+
+    paidAt: timestamp("paid_at"),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("payments_registration_id_idx").on(table.registrationId),
+
+    index("payments_status_idx").on(table.status),
+
+    index("payments_razorpay_order_id_idx").on(table.razorpayOrderId),
   ],
 );

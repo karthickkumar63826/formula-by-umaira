@@ -34,3 +34,27 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## WhatsApp confirmations
+
+WhatsApp uses approved Meta templates because these messages are business initiated. Configure the server-only credentials and one approved template per event:
+
+```env
+WHATSAPP_ACCESS_TOKEN=...
+WHATSAPP_PHONE_NUMBER_ID=...
+WHATSAPP_API_VERSION=...
+WHATSAPP_ENQUIRY_TEMPLATE_NAME=...
+WHATSAPP_REGISTRATION_TEMPLATE_NAME=...
+WHATSAPP_PAYMENT_SUCCESS_TEMPLATE_NAME=...
+WHATSAPP_MEETING_LINK_TEMPLATE_NAME=...
+WHATSAPP_TEMPLATE_LANGUAGE=en_US
+```
+
+Use these body placeholders in the approved templates, in order:
+
+- Enquiry: `Hi {{1}}, thanks for your enquiry regarding {{2}}. Our team will contact you shortly.`
+- Registration received: `Hi {{1}}, we’ve received your registration for {{2}}. We’ll share the next steps with you shortly.`
+- Successful payment: `Congratulations, {{1}}! Your payment of {{3}} for {{2}} was successful and your registration is confirmed.`
+- Meeting link: `Hi {{1}}, here is the meeting link for {{2}}: {{3}}. We look forward to seeing you!`
+
+The meeting link is sent from the webinar's Registrations page to all confirmed registrations. If template settings are missing or WhatsApp is unavailable, the underlying enquiry, registration, or payment is still saved; the message is skipped or logged as failed. Keep the access token out of client-side variables (for example, do not prefix it with `NEXT_PUBLIC_`).

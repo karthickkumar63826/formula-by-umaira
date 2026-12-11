@@ -1,0 +1,22 @@
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.frontend-site {
+  font-family: var(--font-plus-jakarta-sans), sans-serif;
+}
+
+.frontend-site h1,
+.frontend-site h2,
+.frontend-site h3,
+.frontend-site .webinar-heading {
+  font-family: var(--font-archivo-black), sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
