@@ -139,12 +139,12 @@ export default function HeroAnimatedContent({
             <div className="flex w-full flex-col items-center gap-8">
               {/* HEADLINE */}
               <div className="w-full min-w-0">
-                <h1 className="-rotate-2 block w-full text-center text-3xl sm:text-3xl md:text-4xl lg:text-6xl font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]">
+                <h1 className="-rotate-2 block w-full text-center text-4xl  lg:text-6xl font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]">
                   {headline}
                 </h1>
 
                 {subheadline && (
-                  <p className="-rotate-2 mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-5 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-6">
+                  <p className="-rotate-2 mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-4 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-5">
                     {subheadline}
                     <motion.span
                       className="inline-block text-[var(--webinar-secondary)]"
@@ -199,7 +199,7 @@ export default function HeroAnimatedContent({
                   YOUR MASTERCLASS INCLUDES
                 </p>
 
-                <h2 className="text-sm font-black leading-6 text-[var(--webinar-text)] sm:text-lg">
+                <h2 className="text-xs sm:text-sm leading-4 font-black md:leading-6 text-[var(--webinar-text)] md:text-lg">
                   LIVE MASTERCLASS
                   <span className="mx-1.5 text-[var(--webinar-primary)]">
                     +
@@ -218,7 +218,7 @@ export default function HeroAnimatedContent({
 
       <motion.section
         variants={fadeUp}
-        className="relative py-12 sm:py-16 mt-12"
+        className="relative py-4 sm:py-10 mt-12"
       >
         <div className="mx-auto grid max-w-6xl items-center gap-7 sm:gap-9">
           <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-2">
@@ -265,7 +265,7 @@ export default function HeroAnimatedContent({
             </div>
 
             {/* Video frame */}
-            <div className="overflow-hidden rounded-2xl  bg-black shadow-[10px_10px_0px_var(--webinar-primary)] sm:rounded-3xl ">
+            <div className="overflow-hidden rounded-2xl  bg-black shadow-[6px_6px_0px_var(--webinar-primary)] sm:shadow-[10px_10px_0px_var(--webinar-primary)] sm:rounded-3xl ">
               {youtubeEmbedUrl ? (
                 <iframe
                   src={`${youtubeEmbedUrl}${youtubeEmbedUrl.includes("?") ? "&" : "?"}controls=0&modestbranding=1&rel=0&iv_load_policy=3`}

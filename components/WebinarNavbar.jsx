@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import RegistrationModal from "@/components/RegistrationModal";
 import WebinarTicker from "./WebinarTicker";
 
@@ -20,6 +20,75 @@ function formatPrice(price, currency = "INR") {
   }
 }
 
+function Countdown({ startAt }) {
+  const [timeLeft, setTimeLeft] = useState(null);
+
+  useEffect(() => {
+    const target = new Date(startAt).getTime();
+    if (!startAt || Number.isNaN(target)) return;
+
+    const update = () => {
+      const remaining = target - Date.now();
+      if (remaining <= 0) {
+        setTimeLeft({ expired: true });
+        return;
+      }
+
+      setTimeLeft({
+        expired: false,
+        days: Math.floor(remaining / 86400000),
+        hours: Math.floor((remaining % 86400000) / 3600000),
+        minutes: Math.floor((remaining % 3600000) / 60000),
+        seconds: Math.floor((remaining % 60000) / 1000),
+      });
+    };
+
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [startAt]);
+
+  if (!timeLeft) return null;
+
+  if (timeLeft.expired) {
+    return (
+      <div
+        role="status"
+        className="shrink-0 rounded-xl bg-[var(--webinar-primary)] px-3 py-2 text-xs font-bold text-white shadow-sm sm:rounded-2xl sm:px-4 sm:py-3 sm:text-sm"
+      >
+        Masterclass has started
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="timer"
+      aria-label={`${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes and ${timeLeft.seconds} seconds until the masterclass`}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] px-2.5 py-2 text-black sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 lg:px-5 shadow-[3px_5px_0px_var(--webinar-primary)]"
+    >
+      {[
+        [timeLeft.days, "Days"],
+        [timeLeft.hours, "Hrs"],
+        [timeLeft.minutes, "Min"],
+        [timeLeft.seconds, "Sec"],
+      ].map(([value, label]) => (
+        <span
+          key={label}
+          className="min-w-[1.75rem] text-center sm:min-w-[2.25rem]"
+        >
+          <span className="block text-sm font-extrabold leading-tight tabular-nums sm:text-base">
+            {String(value).padStart(2, "0")}
+          </span>
+          <span className="block text-[7px] font-medium uppercase tracking-wide text-black sm:text-[9px]">
+            {label}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function WebinarNavbar({ webinar, themeVariables }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -34,7 +103,7 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
         className="sticky top-0 z-40 "
         style={themeVariables}
       >
-        <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-7 gap-y-4 overflow-hidden  px-5 py-5 sm:px-7 lg:px-9">
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 overflow-hidden px-4 py-3 sm:px-7 sm:py-5 lg:px-9">
           <a
             href="#top"
             className="flex min-w-0 shrink-0 items-center"
@@ -43,11 +112,11 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
             <img
               src="/siteimages/fbulogo.png"
               alt="Formula by Umaira Logo"
-              className=" w-auto object-contain h-18"
+              className="h-14 w-auto object-contain sm:h-16 md:h-18"
             />
           </a>
 
-          <div className="hidden order-3 lg:flex w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-background)] p-1.5 sm:order-none sm:ml-auto sm:w-auto sm:justify-start sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0">
+          <div className="hidden order-3 lg:flex w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-background)] p-1.5 sm:order-none sm:w-auto sm:justify-start sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0">
             {[
               ["curriculum", "curriculum"],
               ["mentor", "Meet Umaira"],
@@ -62,19 +131,7 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
               </a>
             ))}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className=" group hidden lg:inline-flex min-h-12 shrink-0 items-center gap-3 rounded-2xl bg-[var(--webinar-primary)] px-4 py-3 text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 sm:min-h-14 sm:gap-4 sm:px-6"
-          >
-            <span className="text-xs font-extrabold tracking-wide sm:text-sm">
-              Join Masterclass
-            </span>
-            <span className="rounded-xl bg-[var(--webinar-secondary)] px-3 py-2 text-xs font-extrabold text-black sm:px-3.5 sm:text-sm">
-              {price}
-            </span>
-          </button>
+          <Countdown startAt={webinar.startAt} />
         </div>
       </nav>
 

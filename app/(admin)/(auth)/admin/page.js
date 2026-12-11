@@ -67,7 +67,7 @@ export default function AdminLoginPage() {
           {/* Logo */}
           <div className="mb-2 mb-md-10">
             <img
-              src="/siteimages/fbuimagelogo.png"
+              src="/siteimages/fbulogo.png"
               alt="fbu"
               className="h-30 w-auto m-auto object-contain"
             />
