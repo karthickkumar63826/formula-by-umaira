@@ -129,7 +129,7 @@ export default function HeroAnimatedContent({
       initial="hidden"
       animate="visible"
       variants={stagger}
-      className="relative w-full max-w-none px-4 lg:pt-5 sm:px-6"
+      className="relative w-full max-w-none px-2 lg:pt-5 sm:px-6"
     >
       {/* ================= HERO ================= */}
       <motion.section variants={fadeUp} className="relative">
@@ -139,12 +139,12 @@ export default function HeroAnimatedContent({
             <div className="flex w-full flex-col items-center gap-8">
               {/* HEADLINE */}
               <div className="w-full min-w-0">
-                <h1 className="-rotate-2 block w-full text-center text-4xl  lg:text-6xl font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]">
+                <h1 className="-rotate-3 md:-rotate-2  block w-full md:text-center text-3xl  lg:text-6xl font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]">
                   {headline}
                 </h1>
 
                 {subheadline && (
-                  <p className="-rotate-2 mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-4 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-5">
+                  <p className="-rotate-2 hidden md:block mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-4 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-5">
                     {subheadline}
                     <motion.span
                       className="inline-block text-[var(--webinar-secondary)]"
@@ -167,7 +167,7 @@ export default function HeroAnimatedContent({
           <motion.div
             variants={popIn}
             whileHover={{ scale: 1.04 }}
-            className="-rotate-3 sticker-bounce relative w-fit max-w-[780px]  justify-self-center rounded-2xl border-2 border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] p-4 shadow-[6px_7px_0px_var(--webinar-primary)]"
+            className="-rotate-3 mt-4 sticker-bounce relative w-fit max-w-[780px]  justify-self-center rounded-2xl border-2 border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] p-4 shadow-[6px_7px_0px_var(--webinar-primary)]"
           >
             {/* Animated star */}
             <motion.span
@@ -221,12 +221,12 @@ export default function HeroAnimatedContent({
         className="relative py-4 sm:py-10 mt-12"
       >
         <div className="mx-auto grid max-w-6xl items-center gap-7 sm:gap-9">
-          <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-2">
+          <div className="mx-auto -rotate-3 grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-2">
             {/* Counsellor CTA */}
             <button
               type="button"
               onClick={() => setEnquiryOpen(true)}
-              className="group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-4 py-3 text-center text-sm font-extrabold text-[var(--webinar-text)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--webinar-primary)] hover:shadow-lg hover:shadow-black/5 sm:px-5"
+              className=" group inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-surface)] px-4 py-3 text-center text-sm font-extrabold text-[var(--webinar-text)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--webinar-primary)] hover:shadow-lg hover:shadow-black/5 sm:px-5"
             >
               <span className="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--webinar-secondary)]/15 text-[var(--webinar-primary)] transition-colors duration-300 group-hover:bg-[var(--webinar-primary)] group-hover:text-white">
                 <MessageCircle size={17} />
@@ -253,7 +253,7 @@ export default function HeroAnimatedContent({
             </button>
           </div>
 
-          <div className="relative mx-auto w-full max-w-4xl pt-0 sm:pt-16">
+          <div className="relative mx-auto w-full max-w-4xl pt-0 sm:pt-16 mt-10">
             {/* Floating heading sticker */}
             <div className="-rotate-3 pb-4 sm:absolute sm:-top-1 sm:-left-8 sm:z-20 sm:mb-0 lg:-left-30 lg:-rotate-5 ">
               <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.2em] text-primary/80">
@@ -265,7 +265,7 @@ export default function HeroAnimatedContent({
             </div>
 
             {/* Video frame */}
-            <div className="overflow-hidden rounded-2xl  bg-black shadow-[6px_6px_0px_var(--webinar-primary)] sm:shadow-[10px_10px_0px_var(--webinar-primary)] sm:rounded-3xl ">
+            <div className="overflow-hidden rounded-lg  bg-black shadow-[6px_6px_0px_var(--webinar-primary)] sm:shadow-[10px_10px_0px_var(--webinar-primary)] sm:rounded-3xl ">
               {youtubeEmbedUrl ? (
                 <iframe
                   src={`${youtubeEmbedUrl}${youtubeEmbedUrl.includes("?") ? "&" : "?"}controls=0&modestbranding=1&rel=0&iv_load_policy=3`}
