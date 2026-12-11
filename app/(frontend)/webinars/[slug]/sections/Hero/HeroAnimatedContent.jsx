@@ -139,17 +139,12 @@ export default function HeroAnimatedContent({
             <div className="flex w-full flex-col items-center gap-8">
               {/* HEADLINE */}
               <div className="w-full min-w-0">
-                <h1
-                  className="block w-full text-center text-[clamp(2.1rem,5.4vw,3.6rem)] font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]"
-                  // style={{
-                  //   textShadow: "2px 5px 0px var(--webinar-secondary)",
-                  // }}
-                >
+                <h1 className="-rotate-2 block w-full text-center text-3xl sm:text-3xl md:text-4xl lg:text-6xl font-black leading-[1.0] tracking-[-0.05em] text-[var(--webinar-text)]">
                   {headline}
                 </h1>
 
                 {subheadline && (
-                  <p className="mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-5 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-6">
+                  <p className="-rotate-2 mx-auto mt-8 w-full max-w-2xl text-center text-xs font-medium leading-5 text-[var(--webinar-muted-text)] sm:text-sm sm:leading-6">
                     {subheadline}
                     <motion.span
                       className="inline-block text-[var(--webinar-secondary)]"
@@ -172,7 +167,7 @@ export default function HeroAnimatedContent({
           <motion.div
             variants={popIn}
             whileHover={{ scale: 1.04 }}
-            className=" sticker-bounce relative w-fit max-w-[780px]  justify-self-center rounded-2xl border-2 border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] p-4 shadow-[6px_7px_0px_var(--webinar-primary)]"
+            className="-rotate-3 sticker-bounce relative w-fit max-w-[780px]  justify-self-center rounded-2xl border-2 border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] p-4 shadow-[6px_7px_0px_var(--webinar-primary)]"
           >
             {/* Animated star */}
             <motion.span
