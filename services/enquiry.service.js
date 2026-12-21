@@ -65,6 +65,7 @@ export async function submitEnquiry(data) {
       fullName: enquiry.fullName,
       whatsappNumber: enquiry.whatsappNumber,
       webinarName: webinarId ? (await findWebinarById(webinarId))?.title : null,
+      enquiryId: enquiry.id,
     });
     if (!result.sent && result.reason) {
       console.warn(

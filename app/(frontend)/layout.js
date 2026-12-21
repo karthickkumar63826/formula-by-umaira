@@ -1,23 +1,23 @@
-import { Plus_Jakarta_Sans, Archivo_Black } from "next/font/google";
+import { DM_Sans, Manrope } from "next/font/google";
 
 import "./frontend.css";
 import FrontendMotion from "./FrontendMotion";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const archivo = Archivo_Black({
-  variable: "--font-archivo-black",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export default function FrontendLayout({ children }) {
   return (
-    <div className={`frontend-site ${jakarta.variable} ${archivo.variable}`}>
+    <div className={`frontend-site ${dmSans.variable} ${manrope.variable}`}>
       <FrontendMotion>{children}</FrontendMotion>
     </div>
   );

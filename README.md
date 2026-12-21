@@ -37,7 +37,25 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## WhatsApp confirmations
 
-WhatsApp uses approved Meta templates because these messages are business initiated. Configure the server-only credentials and one approved template per event:
+GoWhats is the preferred provider when `GOWHATS_API_KEY` is set. Create an API key in GoWhats with the `templates.send` permission and create and approve a template for each event in the GoWhats dashboard. Configure these server-only values:
+
+```env
+GOWHATS_API_KEY=gw_...
+GOWHATS_TEMPLATE_LANGUAGE=en
+GOWHATS_ENQUIRY_TEMPLATE_NAME=...
+GOWHATS_REGISTRATION_TEMPLATE_NAME=...
+GOWHATS_PAYMENT_SUCCESS_TEMPLATE_NAME=...
+GOWHATS_MEETING_LINK_TEMPLATE_NAME=...
+```
+
+The templates must use positional body variables in this order:
+
+- Enquiry: `Hi {{1}}, thanks for your enquiry regarding {{2}}. Our team will contact you shortly.`
+- Registration received: `Hi {{1}}, we have received your registration for {{2}}. We will share the next steps shortly.`
+- Successful payment: `Congratulations, {{1}}! Your payment of {{3}} for {{2}} was successful and your registration is confirmed.`
+- Meeting link: `Hi {{1}}, here is the meeting link for {{2}}: {{3}}. We look forward to seeing you!`
+
+The app sends these through GoWhats `POST /messages/send-template`. Phone numbers with 10 digits are treated as Indian numbers; other numbers must include their country code. If `GOWHATS_API_KEY` is absent, the existing Meta Cloud API integration remains available with these values:
 
 ```env
 WHATSAPP_ACCESS_TOKEN=...

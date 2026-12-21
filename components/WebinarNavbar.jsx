@@ -20,7 +20,7 @@ function formatPrice(price, currency = "INR") {
   }
 }
 
-function Countdown({ startAt }) {
+function Countdown({ startAt, onExpired }) {
   const [timeLeft, setTimeLeft] = useState(null);
 
   useEffect(() => {
@@ -31,8 +31,11 @@ function Countdown({ startAt }) {
       const remaining = target - Date.now();
       if (remaining <= 0) {
         setTimeLeft({ expired: true });
+        onExpired?.(true);
         return;
       }
+
+      onExpired?.(false);
 
       setTimeLeft({
         expired: false,
@@ -46,7 +49,7 @@ function Countdown({ startAt }) {
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [startAt]);
+  }, [startAt, onExpired]);
 
   if (!timeLeft) return null;
 
@@ -54,7 +57,7 @@ function Countdown({ startAt }) {
     return (
       <div
         role="status"
-        className="shrink-0 rounded-xl bg-[var(--webinar-primary)] px-3 py-2 text-xs font-bold text-white shadow-sm sm:rounded-2xl sm:px-4 sm:py-3 sm:text-sm"
+        className="shrink-0 rounded-lg bg-[var(--webinar-primary)] px-2 py-1 text-[10px] font-bold leading-tight text-white shadow-sm sm:px-3 sm:py-1.5 sm:text-xs"
       >
         Masterclass has started
       </div>
@@ -65,7 +68,7 @@ function Countdown({ startAt }) {
     <div
       role="timer"
       aria-label={`${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes and ${timeLeft.seconds} seconds until the masterclass`}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] px-2.5 py-2 text-black sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 lg:px-5 shadow-[3px_5px_0px_var(--webinar-primary)]"
+      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--webinar-primary)] bg-[var(--webinar-secondary)] px-1.5 py-1 text-black sm:gap-1.5 sm:px-2.5 sm:py-1.5 shadow-[2px_3px_0px_var(--webinar-primary)]"
     >
       {[
         [timeLeft.days, "Days"],
@@ -75,9 +78,9 @@ function Countdown({ startAt }) {
       ].map(([value, label]) => (
         <span
           key={label}
-          className="min-w-[1.75rem] text-center sm:min-w-[2.25rem]"
+          className="min-w-[1.4rem] text-center sm:min-w-[1.8rem]"
         >
-          <span className="block text-sm font-extrabold leading-tight tabular-nums sm:text-base">
+          <span className="block text-xs font-extrabold leading-none tabular-nums sm:text-sm">
             {String(value).padStart(2, "0")}
           </span>
           <span className="block text-[7px] font-medium uppercase tracking-wide text-black sm:text-[9px]">
@@ -91,6 +94,7 @@ function Countdown({ startAt }) {
 
 export default function WebinarNavbar({ webinar, themeVariables }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
 
   const price = formatPrice(webinar.price, webinar.currency);
 
@@ -100,7 +104,7 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
 
       <nav
         aria-label="Webinar navigation"
-        className="sticky top-0 z-40 "
+        className="sticky top-0 z-40 bg-slate-900"
         style={themeVariables}
       >
         <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 overflow-hidden px-4 py-3 sm:px-7 sm:py-5 lg:px-9">
@@ -110,9 +114,9 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
             aria-label="Formula by Umaira"
           >
             <img
-              src="/siteimages/fbulogo.png"
+              src="/siteimages/fbulogo2.png"
               alt="Formula by Umaira Logo"
-              className="h-14 w-auto object-contain sm:h-16 md:h-18"
+              className="h-9 w-auto object-contain md:h-12"
             />
           </a>
 
@@ -125,13 +129,20 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
               <a
                 key={id}
                 href={`#${id}`}
-                className="rounded-xl px-3.5 py-2.5 text-xs font-bold text-[var(--webinar-muted-text)] transition hover:bg-[var(--webinar-surface)] hover:text-[var(--webinar-primary)] sm:px-4 sm:text-base"
+                className="rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-100 transition hover:bg-[var(--webinar-surface)] hover:text-[var(--webinar-primary)] sm:px-4 sm:text-base"
               >
                 {label}
               </a>
             ))}
           </div>
-          <Countdown startAt={webinar.startAt} />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {!hasStarted && (
+              <span className="max-w-12 text-right text-[8px] font-bold uppercase leading-tight tracking-wide text-white sm:max-w-none sm:text-[10px]">
+                Workshop starts in
+              </span>
+            )}
+            <Countdown startAt={webinar.startAt} onExpired={setHasStarted} />
+          </div>
         </div>
       </nav>
 

@@ -217,6 +217,7 @@ async function confirmSuccessfulPayment(payment, data) {
           webinarName: webinar.title,
           amount: payment.amount,
           currency: payment.currency,
+          paymentId: payment.id,
         });
         if (!result.sent) console.warn(`[payment:${payment.id}] WhatsApp confirmation skipped: ${result.reason}`);
       }

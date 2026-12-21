@@ -6,10 +6,10 @@ import { ArrowUpRight } from "lucide-react";
 
 const COLORS = {
   background: "#FFFFFF",
-  heading: "#111111",
-  text: "#666666",
-  border: "#EAEAEA",
-  button: "#111111",
+  heading: "#101B20",
+  text: "#40565D",
+  border: "#77D2DF",
+  button: "#086473",
 };
 
 export default function HomeLanding() {
@@ -33,11 +33,11 @@ export default function HomeLanding() {
           </p>
 
           <h1
-            className="mt-10 font-serif text-6xl font-medium leading-[1.08] tracking-tight sm:text-7xl md:text-8xl lg:text-[112px]"
+            className="mt-10 text-6xl font-bold leading-[1.08] tracking-tight sm:text-7xl md:text-8xl lg:text-[112px]"
             style={{ color: COLORS.heading }}
           >
             Formula
-            <span className="block italic font-normal">By Umaira.</span>
+            <span className="block font-semibold text-[#086473]">By Umaira.</span>
           </h1>
 
           <p
@@ -51,10 +51,10 @@ export default function HomeLanding() {
           <div className="mt-12 flex justify-center">
             <Link
               href="/webinars"
-              className="group inline-flex items-center gap-4 border px-8 py-4 text-sm font-medium transition-all duration-300 hover:bg-black hover:text-white"
+              className="group inline-flex items-center gap-4 rounded-xl border-2 px-8 py-4 text-sm font-bold text-white transition-all duration-300 hover:bg-[#101B20]"
               style={{
                 borderColor: COLORS.button,
-                color: COLORS.button,
+                backgroundColor: COLORS.button,
               }}
             >
               Explore Courses
