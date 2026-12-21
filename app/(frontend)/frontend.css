@@ -2,6 +2,17 @@ html {
   scroll-behavior: smooth;
 }
 
+.frontend-site {
+  --brand-turquoise: #77d2df;
+  --brand-charcoal: #1b1b1b;
+  --brand-ink: #101b20;
+  --brand-ice: #e7f9f9;
+  --brand-teal: #086473;
+  --brand-yellow: #ffe377;
+  --brand-white: #ffffff;
+  color: var(--brand-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -9,14 +20,14 @@ html {
 }
 
 .frontend-site {
-  font-family: var(--font-plus-jakarta-sans), sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
 }
 
 .frontend-site h1,
 .frontend-site h2,
 .frontend-site h3,
 .frontend-site .webinar-heading {
-  font-family: var(--font-archivo-black), sans-serif;
-  font-weight: 400;
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 700;
   letter-spacing: -0.035em;
 }

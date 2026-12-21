@@ -22,6 +22,7 @@ async function notifyRegistration(registration, webinar) {
       fullName: registration.fullName,
       whatsappNumber: registration.whatsappNumber,
       webinarName: webinar.title,
+      registrationId: registration.id,
     });
     if (!result.sent)
       console.warn(

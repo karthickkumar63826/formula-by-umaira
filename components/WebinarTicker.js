@@ -4,9 +4,14 @@ import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
 export default function WebinarTicker({ webinar }) {
-  const price = webinar.price && Number(webinar.price) > 0
-    ? new Intl.NumberFormat("en-IN", { style: "currency", currency: webinar.currency || "INR", maximumFractionDigits: 0 }).format(Number(webinar.price))
-    : "FREE";
+  const price =
+    webinar.price && Number(webinar.price) > 0
+      ? new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: webinar.currency || "INR",
+          maximumFractionDigits: 0,
+        }).format(Number(webinar.price))
+      : "FREE";
 
   const tickerItems = [
     "LIVE FORMULATION MASTERCLASS",
@@ -21,7 +26,7 @@ export default function WebinarTicker({ webinar }) {
       <motion.div
         className="flex w-max items-center"
         animate={{
-          x: ["-50%", "0%"],
+          x: ["0%", "-50%"],
         }}
         transition={{
           duration: 22,
