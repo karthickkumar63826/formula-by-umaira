@@ -7,14 +7,12 @@ import {
   Plus,
   Clock3,
   Edit,
-  Sparkles,
   Video,
-  BarChart3,
-  CheckCircle2,
   ArrowUpRight,
   MessageSquareText,
-  Settings2,
   Currency,
+  MoreVertical,
+  LayoutTemplate,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -32,6 +30,7 @@ export default function WebinarPage() {
   const [editingWebinar, setEditingWebinar] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
+  const [openDropdown, setOpenDropdown] = useState(null);
 
   const emptyForm = {
     image: null,
@@ -367,7 +366,7 @@ export default function WebinarPage() {
                 return (
                   <div
                     key={webinar.id}
-                    className={`group overflow-hidden rounded-2xl border border-[#e5e9e1] bg-white transition-all duration-300 hover:border-[#cbd5c8] hover:shadow-[0_12px_32px_rgba(38,51,44,0.07)] ${
+                    className={`group  rounded-2xl border border-[#e5e9e1] bg-white transition-all duration-300 hover:border-[#cbd5c8] hover:shadow-[0_12px_32px_rgba(38,51,44,0.07)] mb-4 ${
                       isCompleted ? "opacity-80" : ""
                     }`}
                   >
@@ -382,7 +381,7 @@ export default function WebinarPage() {
                             isCompleted ? "grayscale" : ""
                           }`}
                         />
-
+                        {/* Status badge — top left */}
                         <div className="absolute left-3 top-3">
                           <span
                             className={`inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider shadow-sm ${sc.cls}`}
@@ -397,36 +396,103 @@ export default function WebinarPage() {
 
                       {/* Webinar details */}
                       <div className="flex min-w-0 flex-1 flex-col p-5 lg:p-6">
-                        {/* Header */}
-                        <div className="flex flex-wrap items-center justify-between gap-3">
+                        {/* Header row: label + dropdown */}
+                        <div className="flex items-center justify-between gap-3">
                           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#879382]">
                             Formula by Umaira
                           </p>
+                          {/* Actions dropdown */}
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenDropdown(
+                                  openDropdown === webinar.id
+                                    ? null
+                                    : webinar.id,
+                                )
+                              }
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50"
+                            >
+                              <MoreVertical
+                                size={15}
+                                className="text-slate-600"
+                              />
+                            </button>
+                            {openDropdown === webinar.id && (
+                              <>
+                                <div
+                                  className="fixed inset-0 z-10"
+                                  onClick={() => setOpenDropdown(null)}
+                                />
+                                <div className="absolute right-0 top-10 z-20 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      openEdit(webinar);
+                                      setOpenDropdown(null);
+                                    }}
+                                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Edit size={14} strokeWidth={1.8} /> Edit
+                                  </button>
+                                  <Link
+                                    href={`/admin/webinar/${webinar.id}`}
+                                    onClick={() => setOpenDropdown(null)}
+                                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <LayoutTemplate size={14} /> Manage Content
+                                  </Link>
+                                  <Link
+                                    href={`/admin/webinar/${webinar.id}/registrations`}
+                                    onClick={() => setOpenDropdown(null)}
+                                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Users size={14} /> Registrations
+                                  </Link>
+                                  <Link
+                                    href={`/admin/webinar/${webinar.id}/enquiries`}
+                                    onClick={() => setOpenDropdown(null)}
+                                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <MessageSquareText size={14} /> Enquiries
+                                  </Link>
+                                  <button
+                                    type="button"
+                                    disabled={!webinar.slug}
+                                    onClick={() => {
+                                      if (webinar.slug)
+                                        window.open(
+                                          `/webinars/${webinar.slug}`,
+                                          "_blank",
+                                          "noopener,noreferrer",
+                                        );
+                                      setOpenDropdown(null);
+                                    }}
+                                    className="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <ArrowUpRight size={14} /> Preview
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
                         </div>
 
                         {/* Title */}
-                        <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-                          <h2 className="min-w-0 flex-1 line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-[#26332c] lg:text-xl">
+                        <div className="mt-3">
+                          <h2 className="line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-[#26332c] lg:text-xl">
                             {webinar.title}
                           </h2>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <Link
-                              href={`/admin/webinar/${webinar.id}`}
-                              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-purple-600 to-violet-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
-                            >
-                              <Settings2 size={15} />
-                              Manage
-                            </Link>
-                            <button
-                              type="button"
-                              aria-label="Edit webinar"
-                              title="Edit webinar"
-                              onClick={() => openEdit(webinar)}
-                              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 px-4 text-xs font-bold text-gray-950 shadow-sm transition-all  hover:shadow-md"
-                            >
-                              <Edit size={15} strokeWidth={1.8} /> Edit
-                            </button>
-                          </div>
+                        </div>
+
+                        <div className="mt-2">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#81918B]">
+                            Webinar reference
+                          </p>
+                          <p className="mt-0.5 text-xs font-bold tracking-wide text-[#243B38]">
+                            #{webinar.id}
+                          </p>
                         </div>
 
                         {/* Schedule details */}
@@ -498,69 +564,6 @@ export default function WebinarPage() {
                               </p>
                             </div>
                           </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Action footer */}
-
-                    {/* Action footer */}
-                    <div className="border-t border-[#E3EAE6] bg-[#F7F9F7] px-5 py-4 lg:px-6">
-                      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                        {/* Webinar reference */}
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F3F0] text-[#176B68]">
-                            <CalendarDays size={16} strokeWidth={1.8} />
-                          </div>
-
-                          <div>
-                            <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#81918B]">
-                              Webinar reference
-                            </p>
-                            <p className="mt-0.5 text-xs font-bold tracking-wide text-[#243B38]">
-                              #{webinar.id}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Action buttons */}
-                        <div className="flex flex-wrap items-center gap-2">
-                          {/* Registrations */}
-                          <Link
-                            href={`/admin/webinar/${webinar.id}/registrations`}
-                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
-                          >
-                            <Users size={15} />
-                            Registrations
-                          </Link>
-
-                          {/* Enquiries */}
-                          <Link
-                            href={`/admin/webinar/${webinar.id}/enquiries`}
-                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
-                          >
-                            <MessageSquareText size={15} />
-                            Enquiries
-                          </Link>
-
-                          {/* Preview */}
-                          <button
-                            type="button"
-                            disabled={!webinar.slug}
-                            onClick={() => {
-                              if (webinar.slug) {
-                                window.open(
-                                  `/webinars/${webinar.slug}`,
-                                  "_blank",
-                                  "noopener,noreferrer",
-                                );
-                              }
-                            }}
-                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-green-600 to-green-700 px-4 text-xs font-bold text-white shadow-sm transition-all  hover:shadow-md"
-                          >
-                            <ArrowUpRight size={15} />
-                            Preview
-                          </button>
                         </div>
                       </div>
                     </div>

@@ -83,7 +83,7 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
                 variants={fadeUp}
                 className={`relative overflow-hidden rounded-2xl border transition-colors ${
                   isOpen
-                    ? "border-[var(--webinar-secondary)] bg-[var(--webinar-surface)] shadow-[0_8px_24px_rgba(15,20,23,0.06)]"
+                    ? "border-[var(--webinar-secondary)] bg-[#f8fefe] shadow-[0_8px_24px_rgba(15,20,23,0.06)]"
                     : "border-[var(--webinar-border)] bg-[var(--webinar-background)]"
                 }`}
               >
@@ -98,7 +98,7 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[10px] font-extrabold tracking-[0.08em] ${
                       isOpen
-                        ? "bg-[var(--webinar-primary)] text-[var(--webinar-secondary)]"
+                        ? "bg-[#086473] text-[var(--webinar-secondary)]"
                         : "bg-[var(--webinar-surface-alt)] text-[var(--webinar-muted-text)]"
                     }`}
                   >
@@ -115,7 +115,7 @@ export default function FaqAnimatedContent({ headline, items = [] }) {
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
                       isOpen
-                        ? "border-[var(--webinar-primary)] bg-[var(--webinar-primary)] text-[var(--webinar-secondary)]"
+                        ? "border-[var(--webinar-primary)] bg-[#086473] text-[var(--webinar-secondary)]"
                         : "border-[var(--webinar-border)] text-[var(--webinar-muted-text)]"
                     }`}
                   >

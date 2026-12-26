@@ -22,7 +22,7 @@ export default function WebinarTicker({ webinar }) {
   ];
 
   return (
-    <div className="relative overflow-hidden border-y border-[#6fe0eb]/30 bg-[#0f1417] py-3 text-white">
+    <div className="relative overflow-hidden  bg-[#0f1417] py-3 text-white">
       <motion.div
         className="flex w-max items-center"
         animate={{

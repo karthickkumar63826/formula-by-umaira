@@ -180,6 +180,35 @@ export const enquiries = mysqlTable(
   ],
 );
 
+export const contactEnquiries = mysqlTable(
+  "contact_enquiries",
+  {
+    id: char({ length: 36 })
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+
+    fullName: varchar("full_name", { length: 150 }).notNull(),
+
+    email: varchar("email", { length: 255 }).notNull(),
+
+    phone: varchar("phone", { length: 20 }).notNull(),
+
+    enquiry: text("enquiry").notNull(),
+
+    status: mysqlEnum("status", ["NEW", "CONTACTED", "CLOSED"])
+      .default("NEW")
+      .notNull(),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    index("contact_enquiries_status_idx").on(table.status),
+    index("contact_enquiries_email_idx").on(table.email),
+  ],
+);
+
 export const payments = mysqlTable(
   "payments",
   {

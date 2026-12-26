@@ -144,7 +144,7 @@ export default function HeroAnimatedContent({
                 </h1>
 
                 {subheadline && (
-                  <p className="mx-auto mt-8 w-full max-w-2xl md:text-center text-sm font-medium leading-5 text-[var(--webinar-muted-text)] sm:text-base sm:leading-5">
+                  <p className="mx-auto mt-8 w-full max-w-2xl md:text-center text-sm font-medium leading-6 text-[var(--webinar-muted-text)] sm:text-base sm:leading-8">
                     {subheadline}
                     <motion.span
                       className="inline-block text-[var(--webinar-secondary)]"
@@ -254,7 +254,6 @@ export default function HeroAnimatedContent({
           </div>
 
           <div className="relative mx-auto w-full max-w-4xl pt-0 sm:pt-16 mt-10">
-            {/* Floating heading sticker */}
             <div className="-rotate-3 pb-4 sm:absolute sm:-top-1 sm:-left-8 sm:z-20 sm:mb-0 lg:-left-30 lg:-rotate-5 ">
               <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.2em] text-primary/80">
                 Before we begin...
@@ -264,7 +263,6 @@ export default function HeroAnimatedContent({
               </h2>{" "}
             </div>
 
-            {/* Video frame */}
             <div className="overflow-hidden rounded-lg  bg-black shadow-[6px_6px_0px_var(--webinar-primary)] sm:shadow-[10px_10px_0px_var(--webinar-primary)] sm:rounded-3xl ">
               {youtubeEmbedUrl ? (
                 <iframe

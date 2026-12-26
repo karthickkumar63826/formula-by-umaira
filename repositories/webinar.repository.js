@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { webinars } from "@/db/schema";
-import { and, desc, like, or, count, eq } from "drizzle-orm";
+import { and, desc, like, or, count, eq, lt } from "drizzle-orm";
 
 export async function createWebinar(data) {
   const id = crypto.randomUUID();
@@ -95,4 +95,12 @@ export async function updateWebinar(id, data) {
 
 export async function deleteWebinar(id) {
   await db.delete(webinars).where(eq(webinars.id, id));
+}
+
+export async function markStaleWebinarsCompleted() {
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  await db
+    .update(webinars)
+    .set({ status: "COMPLETED" })
+    .where(and(eq(webinars.status, "PUBLISHED"), lt(webinars.startAt, cutoff)));
 }
