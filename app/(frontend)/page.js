@@ -46,7 +46,7 @@ export default async function Home() {
       <HomeCtaSection upcoming={upcoming} />
       <VideosSection />
       <FormulaFooter />
-      <HomeStickyBar />
+      {/* <HomeStickyBar /> */}
     </main>
   );
 }

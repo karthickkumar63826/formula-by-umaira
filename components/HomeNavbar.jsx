@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 const NAV = [
-  { label: "Workshops", href: "/webinars" },
+  { label: "Workshops", href: "#workshops" },
   { label: "About Umaira", href: "#founder" },
   { label: "Formulation Book", href: "#book" },
   { label: "Videos", href: "#videos" },
@@ -43,7 +43,7 @@ export default function HomeNavbar() {
             ))}
           </div>
           <Link
-            href="/webinars"
+            href="#workshops"
             className="hidden rounded-xl bg-[#77D2DF] px-5 py-2.5 text-sm font-bold text-slate-950 transition  lg:inline-flex"
           >
             Explore Workshops
@@ -70,7 +70,7 @@ export default function HomeNavbar() {
               </Link>
             ))}
             <Link
-              href="/webinars"
+              href="#workshops"
               onClick={() => setOpen(false)}
               className="mt-3 block rounded-xl bg-[#77D2DF] px-5 py-3 text-center text-sm font-bold text-slate-950"
             >
