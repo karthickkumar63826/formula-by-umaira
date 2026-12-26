@@ -4,6 +4,7 @@ import {
   findAllWebinars,
   findWebinarById,
   findWebinarBySlug,
+  markStaleWebinarsCompleted,
   updateWebinar,
 } from "@/repositories/webinar.repository";
 
@@ -113,6 +114,7 @@ export async function createWebinarService(data, createdBy) {
 }
 
 export async function getAllWebinars(filters = {}) {
+  await markStaleWebinarsCompleted();
   return await findAllWebinars(filters);
 }
 

@@ -24,10 +24,23 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   try {
     const webinar = await getWebinarBySlug(slug);
+    const imageUrl = webinar.image?.imageUrl;
+    const title = webinar.seoTitle || webinar.title;
+    const description = webinar.seoDescription || "";
+
     return {
-      title: webinar.seoTitle || webinar.title,
-      description: webinar.seoDescription || "",
+      title,
+      description,
       keywords: webinar.seoKeywords || [],
+      openGraph: {
+        title,
+        description,
+        ...(imageUrl && { images: [imageUrl] }),
+      },
+      twitter: {
+        card: "summary_large_image",
+        ...(imageUrl && { images: [imageUrl] }),
+      },
     };
   } catch {
     return { title: "Webinar Not Found" };

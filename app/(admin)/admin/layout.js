@@ -7,6 +7,7 @@ import {
   CalendarDays,
   LayoutDashboard,
   LogOut,
+  MessageSquareText,
   Sparkles,
   Video,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import {
 const menus = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Webinars", href: "/admin/webinar", icon: Video },
+  { label: "Enquiries", href: "/admin/enquiries", icon: MessageSquareText },
 ];
 
 function isMenuActive(pathname, href) {

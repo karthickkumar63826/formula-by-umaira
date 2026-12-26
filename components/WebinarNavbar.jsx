@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import RegistrationModal from "@/components/RegistrationModal";
 import WebinarTicker from "./WebinarTicker";
+import Link from "next/link";
 
 function formatPrice(price, currency = "INR") {
   if (!price || Number(price) <= 0) {
@@ -104,12 +105,12 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
 
       <nav
         aria-label="Webinar navigation"
-        className="sticky top-0 z-40 bg-slate-900"
+        className="sticky top-0 z-40 bg-[#1b1b1b]"
         style={themeVariables}
       >
         <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 overflow-hidden px-4 py-3 sm:px-7 sm:py-5 lg:px-9">
-          <a
-            href="#top"
+          <Link
+            href="/"
             className="flex min-w-0 shrink-0 items-center"
             aria-label="Formula by Umaira"
           >
@@ -118,7 +119,7 @@ export default function WebinarNavbar({ webinar, themeVariables }) {
               alt="Formula by Umaira Logo"
               className="h-9 w-auto object-contain md:h-12"
             />
-          </a>
+          </Link>
 
           <div className="hidden order-3 lg:flex w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--webinar-border)] bg-[var(--webinar-background)] p-1.5 sm:order-none sm:w-auto sm:justify-start sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0">
             {[
